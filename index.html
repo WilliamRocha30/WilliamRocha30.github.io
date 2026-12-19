@@ -57,10 +57,14 @@
     .link-btn { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 0.84rem; }
 
     .admin-panel { display: none; margin-top: 18px; background: #f9fafb; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .admin-row { padding: 8px 0; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .admin-row { padding: 9px 0; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .admin-row:last-child { border-bottom: none; }
-    .mini-btn { border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 8px; padding: 4px 8px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
-    .mini-btn:hover { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .mini-btn { border: 1px solid #d1d5db; background: #fff; color: #374151; border-radius: 8px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .mini-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .mini-btn.danger:hover { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .lock-pill { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; }
+    .lock-pill.free { background: #dcfce7; color: #166534; }
 
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 999; }
     .toast.show { opacity: 1; }
@@ -172,9 +176,12 @@
       deviceLocks: {}
     };
     let selectedGiverId = null;
+    let isSyncing = false;
+    let isDrawing = false;
 
     function getDeviceId() {
-      let id = localStorage.getItem(DEVICE_ID_KEY);
+      let id = "";
+      try { id = localStorage.getItem(DEVICE_ID_KEY) || ""; } catch (e) {}
       if (!id) {
         id = "dev_" + Math.random().toString(36).substring(2, 12) + "_" + Date.now().toString(36);
         try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
@@ -184,16 +191,17 @@
 
     function getLockedParticipantId() {
       const deviceId = getDeviceId();
-
       const locks = drawState.deviceLocks || {};
+      const history = drawState.history || {};
+
       if (locks[deviceId] && typeof locks[deviceId].giverId === "number") {
         const gid = locks[deviceId].giverId;
-        if (drawState.history?.[gid]) return gid;
+        if (history[gid]) return gid;
       }
 
       for (const p of PARTICIPANTS) {
-        const rec = drawState.history?.[p.id];
-        if (rec && rec.deviceId === deviceId) {
+        const rec = history[p.id];
+        if (rec && rec.deviceId && rec.deviceId === deviceId) {
           try { localStorage.setItem(DEVICE_LOCK_KEY, String(p.id)); } catch (e) {}
           return p.id;
         }
@@ -203,7 +211,7 @@
         const raw = localStorage.getItem(DEVICE_LOCK_KEY);
         if (raw !== null && raw !== "") {
           const num = Number(raw);
-          if (!Number.isNaN(num) && PARTICIPANTS[num] && drawState.history?.[num]) return num;
+          if (!Number.isNaN(num) && PARTICIPANTS[num] && history[num]) return num;
         }
       } catch (e) {}
 
@@ -220,11 +228,10 @@
       return Math.random().toString(36).substring(2, 6).toUpperCase();
     }
 
-    // Gera sorteio válido respeitando pares fixos + pares já sorteados no histórico
     function generateValidAssignments(n, lockedPairs = {}) {
       const combinedFixed = { ...FIXED_PAIRS, ...lockedPairs };
       const fixedGivers = Object.keys(combinedFixed).map(Number);
-      const fixedReceivers = new Set(Object.values(combinedFixed));
+      const fixedReceivers = new Set(Object.values(combinedFixed).map(Number));
       const remainingGivers = [];
       const remainingReceivers = [];
 
@@ -236,7 +243,7 @@
       let valid = false;
       let shuffled = [];
       let attempts = 0;
-      while (!valid && attempts < 2000) {
+      while (!valid && attempts < 3000) {
         attempts++;
         shuffled = [...remainingReceivers];
         for (let i = shuffled.length - 1; i > 0; i--) {
@@ -256,9 +263,20 @@
 
     function isValidAssignments(arr, n) {
       if (!Array.isArray(arr) || arr.length !== n) return false;
-      for (const [g, r] of Object.entries(FIXED_PAIRS)) if (arr[Number(g)] !== r) return false;
-      const seen = new Set(arr);
-      return seen.size === n && arr.every((val, idx) => val !== idx && val >= 0 && val < n);
+      for (const [g, r] of Object.entries(FIXED_PAIRS)) {
+        if (Number(arr[Number(g)]) !== Number(r)) return false;
+      }
+      const seen = new Set(arr.map(Number));
+      return seen.size === n && arr.every((val, idx) => Number(val) !== idx && Number(val) >= 0 && Number(val) < n);
+    }
+
+    function normalizeMap(obj) {
+      if (!obj || typeof obj !== "object") return {};
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (v !== null && v !== undefined) out[k] = v;
+      }
+      return out;
     }
 
     function loadLocalState() {
@@ -268,16 +286,16 @@
           const parsed = JSON.parse(raw);
           if (parsed && isValidAssignments(parsed.assignments, PARTICIPANTS.length)) {
             drawState = {
-              assignments: parsed.assignments,
-              history: parsed.history || {},
-              deviceLocks: parsed.deviceLocks || {}
+              assignments: parsed.assignments.map(Number),
+              history: normalizeMap(parsed.history),
+              deviceLocks: normalizeMap(parsed.deviceLocks)
             };
             return;
           }
         }
       } catch (e) {}
       drawState = {
-        assignments: generateValidAssignments(PARTICIPANTS.length),
+        assignments: generateValidAssignments(PARTICIPANTS.length) || [],
         history: {},
         deviceLocks: {}
       };
@@ -289,32 +307,37 @@
 
     function setSyncBadge(text, isError = false) {
       const el = document.getElementById("sync-status");
+      if (!el) return;
       el.textContent = text;
       el.style.background = isError ? "#fee2e2" : "#dcfce7";
       el.style.color = isError ? "#991b1b" : "#166534";
     }
 
     async function syncFromCloud(notify = false) {
+      if (isSyncing) return;
+      isSyncing = true;
       try {
         const res = await fetch(getCloudUrl(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
 
+        const remoteHistory = normalizeMap(data && data.history);
+        const remoteLocks = normalizeMap(data && data.deviceLocks);
+
         if (!data || !isValidAssignments(data.assignments, PARTICIPANTS.length)) {
-          // Se já existir histórico no Firebase, preserva quem já tirou ao reconstruir assignments
-          const existingHistory = (data && data.history) ? data.history : (drawState.history || {});
-          const existingLocks = (data && data.deviceLocks) ? data.deviceLocks : (drawState.deviceLocks || {});
           const preservedPairs = {};
-          for (const [gid, rec] of Object.entries(existingHistory)) {
+          for (const [gid, rec] of Object.entries(remoteHistory)) {
             if (rec && typeof rec.receiverId === "number") {
               preservedPairs[Number(gid)] = rec.receiverId;
             }
           }
-          const rebuilt = generateValidAssignments(PARTICIPANTS.length, preservedPairs) || drawState.assignments;
+          const rebuilt = generateValidAssignments(PARTICIPANTS.length, preservedPairs)
+            || (isValidAssignments(drawState.assignments, PARTICIPANTS.length) ? drawState.assignments : generateValidAssignments(PARTICIPANTS.length));
+
           drawState = {
             assignments: rebuilt,
-            history: existingHistory,
-            deviceLocks: existingLocks
+            history: remoteHistory,
+            deviceLocks: remoteLocks
           };
           saveLocalState();
 
@@ -324,9 +347,9 @@
             body: JSON.stringify(drawState)
           });
         } else {
-          drawState.assignments = data.assignments;
-          drawState.history = data.history || {};
-          drawState.deviceLocks = data.deviceLocks || {};
+          drawState.assignments = data.assignments.map(Number);
+          drawState.history = remoteHistory;
+          drawState.deviceLocks = remoteLocks;
           saveLocalState();
         }
 
@@ -336,10 +359,15 @@
 
         setSyncBadge("☁️ Firebase sincronizado");
         renderAll();
+        if (document.getElementById("admin-panel").style.display === "block") {
+          renderAdminPairs();
+        }
         if (notify) showToast("Histórico atualizado!");
       } catch (err) {
         setSyncBadge("⚠️ Erro ao conectar no Firebase", true);
         if (notify) showToast("Não foi possível ler o Firebase agora.");
+      } finally {
+        isSyncing = false;
       }
     }
 
@@ -484,7 +512,8 @@
     }
 
     async function startDrawForSelected() {
-      if (selectedGiverId === null) return;
+      if (selectedGiverId === null || isDrawing) return;
+      isDrawing = true;
 
       const drawBtn = document.getElementById("draw-btn");
       const spinner = document.getElementById("spinner-box");
@@ -494,12 +523,14 @@
       const lockedId = getLockedParticipantId();
       if (lockedId !== null && lockedId !== selectedGiverId) {
         drawBtn.disabled = false;
+        isDrawing = false;
         showToast(`Bloqueado no banco: este aparelho já sorteou ${PARTICIPANTS[lockedId].name}!`);
         backToNames();
         return;
       }
       if (drawState.history?.[selectedGiverId]) {
         drawBtn.disabled = false;
+        isDrawing = false;
         showToast("Esse nome acabou de ser sorteado!");
         backToNames();
         return;
@@ -531,9 +562,9 @@
 
           try { localStorage.setItem(DEVICE_LOCK_KEY, String(selectedGiverId)); } catch (e) {}
           await saveDrawAndLockToCloud(selectedGiverId, entry);
-          await syncFromCloud(false);
           renderAll();
           showReceiverCard(receiverId);
+          isDrawing = false;
         }
       }, 95);
     }
@@ -568,22 +599,78 @@
       panel.style.display = panel.style.display === "block" ? "none" : "block";
     }
 
+    function hasDeviceLockForUser(giverId) {
+      const rec = drawState.history?.[giverId];
+      if (rec?.deviceId && drawState.deviceLocks?.[rec.deviceId]) return true;
+      return Object.values(drawState.deviceLocks || {}).some((val) => val && Number(val.giverId) === Number(giverId));
+    }
+
     function renderAdminPairs() {
       const pairs = document.getElementById("admin-pairs");
       pairs.innerHTML = "";
 
       PARTICIPANTS.forEach((giver) => {
-        const receiver = PARTICIPANTS[drawState.assignments[giver.id]];
+        const receiver = PARTICIPANTS[drawState.assignments[giver.id]] || PARTICIPANTS[0];
         const rec = drawState.history?.[giver.id];
-        const status = rec ? `✓ ${new Date(rec.timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : "⏳ Pendente";
+        const hasLock = hasDeviceLockForUser(giver.id);
+        const status = rec
+          ? `✓ ${new Date(rec.timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
+          : "⏳ Pendente";
+        const lockBadge = hasLock
+          ? `<span class="lock-pill">🔒 Travado</span>`
+          : `<span class="lock-pill free">Livre</span>`;
+
         const div = document.createElement("div");
         div.className = "admin-row";
         div.innerHTML = `
-          <span><strong>${giver.name}</strong> → ${receiver.name} (${status})</span>
-          ${rec ? `<button class="mini-btn" onclick="resetSingleParticipant(${giver.id})">🔓 Destravar</button>` : ""}
+          <span><strong>${giver.name}</strong> → ${receiver.name} (${status}) ${lockBadge}</span>
+          <div class="admin-actions">
+            ${hasLock ? `<button class="mini-btn" onclick="unlockUserLockOnly(${giver.id})">🔓 Desbloquear</button>` : ""}
+            ${rec ? `<button class="mini-btn danger" onclick="resetSingleParticipant(${giver.id})">↺ Resetar sorteio</button>` : ""}
+          </div>
         `;
         pairs.appendChild(div);
       });
+    }
+
+    async function unlockUserLockOnly(giverId) {
+      const giver = PARTICIPANTS[giverId];
+      if (!confirm(`Desbloquear o aparelho de "${giver.name}" (mantendo o sorteio atual)?`)) return;
+
+      const patchBody = {};
+      const rec = drawState.history?.[giverId];
+
+      if (rec?.deviceId && drawState.deviceLocks?.[rec.deviceId]) {
+        patchBody[`deviceLocks/${rec.deviceId}`] = null;
+        delete drawState.deviceLocks[rec.deviceId];
+      }
+
+      for (const [k, val] of Object.entries(drawState.deviceLocks || {})) {
+        if (val && Number(val.giverId) === Number(giverId)) {
+          patchBody[`deviceLocks/${k}`] = null;
+          delete drawState.deviceLocks[k];
+        }
+      }
+
+      if (getLockedParticipantId() === giverId) {
+        try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {}
+      }
+
+      saveLocalState();
+
+      if (Object.keys(patchBody).length > 0) {
+        try {
+          await fetch(getCloudUrl(), {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(patchBody)
+          });
+        } catch (e) {}
+      }
+
+      renderAll();
+      renderAdminPairs();
+      showToast(`Bloqueio de ${giver.name} removido!`);
     }
 
     async function reshuffleRemainingOnly() {
@@ -619,7 +706,7 @@
 
     async function resetSingleParticipant(giverId) {
       const giver = PARTICIPANTS[giverId];
-      if (!confirm(`Destravar "${giver.name}" para que possa sortear novamente?`)) return;
+      if (!confirm(`Resetar sorteio e trava de "${giver.name}" para que possa sortear novamente?`)) return;
 
       const rec = drawState.history?.[giverId];
       const patchBody = { [`history/${giverId}`]: null };
@@ -629,7 +716,7 @@
         delete drawState.deviceLocks[rec.deviceId];
       }
       for (const [k, val] of Object.entries(drawState.deviceLocks || {})) {
-        if (val && val.giverId === giverId) {
+        if (val && Number(val.giverId) === Number(giverId)) {
           patchBody[`deviceLocks/${k}`] = null;
           delete drawState.deviceLocks[k];
         }
@@ -639,6 +726,18 @@
       if (getLockedParticipantId() === giverId) {
         try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {}
       }
+
+      // Garante que assignments continue válido mesmo após resetar um participante
+      const preservedPairs = {};
+      for (const [gid, r] of Object.entries(drawState.history || {})) {
+        if (r && typeof r.receiverId === "number") preservedPairs[Number(gid)] = r.receiverId;
+      }
+      const rebuilt = generateValidAssignments(PARTICIPANTS.length, preservedPairs);
+      if (rebuilt) {
+        drawState.assignments = rebuilt;
+        patchBody.assignments = rebuilt;
+      }
+
       saveLocalState();
 
       try {
@@ -651,7 +750,7 @@
 
       renderAll();
       renderAdminPairs();
-      showToast(`${giver.name} desbloqueado(a)!`);
+      showToast(`${giver.name} resetado(a)!`);
     }
 
     async function unlockThisDeviceOnly() {
@@ -674,6 +773,7 @@
       } catch (e) {}
 
       renderAll();
+      renderAdminPairs();
       showToast("Trava deste aparelho removida do banco!");
     }
 
@@ -684,7 +784,7 @@
         localStorage.removeItem(DEVICE_ID_KEY);
       } catch (e) {}
       drawState = {
-        assignments: generateValidAssignments(PARTICIPANTS.length),
+        assignments: generateValidAssignments(PARTICIPANTS.length) || [],
         history: {},
         deviceLocks: {}
       };
