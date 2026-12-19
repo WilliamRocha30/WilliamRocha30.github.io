@@ -143,9 +143,9 @@
     };
 
     const ADMIN_PIN = "1234";
-    const STORAGE_KEY = "amigo_secreto_history_willfirebasehistory_v1";
-    const DEVICE_LOCK_KEY = "amigo_secreto_device_owner_v1";
-    const DEVICE_ID_KEY = "amigo_secreto_device_uuid_v1";
+    const STORAGE_KEY = "amigo_secreto_history_willfirebasehistory_v2";
+    const DEVICE_LOCK_KEY = "amigo_secreto_device_owner_v2";
+    const DEVICE_ID_KEY = "amigo_secreto_device_uuid_v2";
 
     const PARTICIPANTS = [
       { id: 0, name: "Maria Carolina", gift: "Necessaire e produto de beleza." },
@@ -165,34 +165,90 @@
 
     let drawState = {
       assignments: [],
-      history: {}
+      history: {},
+      deviceLocks: {} // { [deviceKey]: { giverId, giverName, timestamp } }
     };
     let selectedGiverId = null;
+
+    // Gera uma assinatura estável do aparelho + ID salvo para resistir até a aba anônima no mesmo celular
+    function getHardwareFingerprint() {
+      try {
+        const nav = window.navigator;
+        const scr = window.screen;
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        const raw = [
+          nav.userAgent || "",
+          nav.platform || "",
+          nav.language || "",
+          nav.hardwareConcurrency || "",
+          nav.deviceMemory || "",
+          nav.maxTouchPoints || "",
+          scr.width + "x" + scr.height,
+          scr.colorDepth || "",
+          window.devicePixelRatio || "",
+          tz
+        ].join("|");
+
+        let hash = 2166136261;
+        for (let i = 0; i < raw.length; i++) {
+          hash ^= raw.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        return "fp_" + (hash >>> 0).toString(36);
+      } catch (e) {
+        return "fp_unknown";
+      }
+    }
 
     function getDeviceId() {
       let id = localStorage.getItem(DEVICE_ID_KEY);
       if (!id) {
         id = "dev_" + Math.random().toString(36).substring(2, 10) + "_" + Date.now().toString(36);
-        localStorage.setItem(DEVICE_ID_KEY, id);
+        try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
       }
       return id;
     }
 
+    function getDeviceKeys() {
+      return {
+        deviceId: getDeviceId(),
+        fingerprint: getHardwareFingerprint()
+      };
+    }
+
+    // Consulta tanto o localStorage quanto a trava salva no Firebase (deviceLocks e history)
     function getLockedParticipantId() {
-      const raw = localStorage.getItem(DEVICE_LOCK_KEY);
-      if (raw !== null && raw !== "") {
-        const num = Number(raw);
-        if (!Number.isNaN(num) && PARTICIPANTS[num]) return num;
+      const { deviceId, fingerprint } = getDeviceKeys();
+
+      // 1. Trava salva diretamente no nó deviceLocks do Firebase (fonte principal)
+      const locks = drawState.deviceLocks || {};
+      if (locks[deviceId] && typeof locks[deviceId].giverId === "number") {
+        const gid = locks[deviceId].giverId;
+        if (drawState.history?.[gid]) return gid;
       }
-      // Verifica também na nuvem se este deviceId já sorteou alguém
-      const myDev = getDeviceId();
+      if (locks[fingerprint] && typeof locks[fingerprint].giverId === "number") {
+        const gid = locks[fingerprint].giverId;
+        if (drawState.history?.[gid]) return gid;
+      }
+
+      // 2. Varre o histórico do Firebase procurando deviceId ou fingerprint deste celular
       for (const p of PARTICIPANTS) {
         const rec = drawState.history?.[p.id];
-        if (rec && rec.deviceId === myDev) {
-          localStorage.setItem(DEVICE_LOCK_KEY, String(p.id));
+        if (rec && (rec.deviceId === deviceId || rec.fingerprint === fingerprint)) {
+          try { localStorage.setItem(DEVICE_LOCK_KEY, String(p.id)); } catch (e) {}
           return p.id;
         }
       }
+
+      // 3. Fallback localStorage
+      try {
+        const raw = localStorage.getItem(DEVICE_LOCK_KEY);
+        if (raw !== null && raw !== "") {
+          const num = Number(raw);
+          if (!Number.isNaN(num) && PARTICIPANTS[num] && drawState.history?.[num]) return num;
+        }
+      } catch (e) {}
+
       return null;
     }
 
@@ -247,16 +303,24 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && isValidAssignments(parsed.assignments, PARTICIPANTS.length)) {
-            drawState = { assignments: parsed.assignments, history: parsed.history || {} };
+            drawState = {
+              assignments: parsed.assignments,
+              history: parsed.history || {},
+              deviceLocks: parsed.deviceLocks || {}
+            };
             return;
           }
         }
       } catch (e) {}
-      drawState = { assignments: generateValidAssignments(PARTICIPANTS.length), history: {} };
+      drawState = {
+        assignments: generateValidAssignments(PARTICIPANTS.length),
+        history: {},
+        deviceLocks: {}
+      };
     }
 
     function saveLocalState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(drawState));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(drawState)); } catch (e) {}
     }
 
     function setSyncBadge(text, isError = false) {
@@ -275,7 +339,8 @@
         if (!data || !isValidAssignments(data.assignments, PARTICIPANTS.length)) {
           const initialPayload = {
             assignments: drawState.assignments,
-            history: drawState.history || {}
+            history: drawState.history || {},
+            deviceLocks: drawState.deviceLocks || {}
           };
           await fetch(getCloudUrl(), {
             method: "PUT",
@@ -285,13 +350,12 @@
         } else {
           drawState.assignments = data.assignments;
           drawState.history = data.history || {};
+          drawState.deviceLocks = data.deviceLocks || {};
           saveLocalState();
         }
 
-        // Se o histórico da nuvem foi resetado pelo organizador, libera o bloqueio local também
-        const lockedId = getLockedParticipantId();
-        if (lockedId !== null && Object.keys(drawState.history).length === 0) {
-          localStorage.removeItem(DEVICE_LOCK_KEY);
+        if (Object.keys(drawState.history).length === 0) {
+          try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {}
         }
 
         setSyncBadge("☁️ Firebase sincronizado");
@@ -303,15 +367,31 @@
       }
     }
 
-    async function saveHistoryEntryToCloud(giverId, entry) {
+    async function saveDrawAndLockToCloud(giverId, entry) {
+      const { deviceId, fingerprint } = getDeviceKeys();
+      const lockPayload = {
+        giverId: giverId,
+        giverName: entry.giverName,
+        timestamp: entry.timestamp
+      };
+
+      drawState.history[giverId] = entry;
+      drawState.deviceLocks[deviceId] = lockPayload;
+      drawState.deviceLocks[fingerprint] = lockPayload;
+      saveLocalState();
+
       try {
-        const res = await fetch(getCloudUrl(`history/${giverId}`), {
-          method: "PUT",
+        const res = await fetch(getCloudUrl(), {
+          method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(entry)
+          body: JSON.stringify({
+            [`history/${giverId}`]: entry,
+            [`deviceLocks/${deviceId}`]: lockPayload,
+            [`deviceLocks/${fingerprint}`]: lockPayload
+          })
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        setSyncBadge("☁️ Firebase sincronizado");
+        setSyncBadge("☁️ Trava e sorteio salvos no Firebase");
       } catch (err) {
         setSyncBadge("⚠️ Salvo localmente (pendente nuvem)", true);
       }
@@ -321,7 +401,11 @@
       await fetch(getCloudUrl(), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ assignments: drawState.assignments, history: {} })
+        body: JSON.stringify({
+          assignments: drawState.assignments,
+          history: {},
+          deviceLocks: {}
+        })
       });
     }
 
@@ -329,7 +413,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2500);
+      setTimeout(() => t.classList.remove("show"), 2600);
     }
 
     function renderAll() {
@@ -344,7 +428,7 @@
       if (lockedId !== null) {
         defaultBanner.style.display = "none";
         lockBanner.style.display = "block";
-        lockBanner.innerHTML = `🔒 <strong>Aparelho vinculado a ${PARTICIPANTS[lockedId].name}:</strong> Você já realizou o seu sorteio neste celular. Clique no seu nome para rever quem você tirou.`;
+        lockBanner.innerHTML = `🔒 <strong>Trava ativa no banco de dados:</strong> Este aparelho já sorteou como <strong>${PARTICIPANTS[lockedId].name}</strong>. Outros nomes estão bloqueados.`;
       } else {
         defaultBanner.style.display = "block";
         lockBanner.style.display = "none";
@@ -390,10 +474,13 @@
       }
     }
 
-    function selectParticipant(id) {
+    async function selectParticipant(id) {
+      // Sincroniza do Firebase antes de abrir para checar se o aparelho já tem trava no banco
+      await syncFromCloud(false);
+
       const lockedId = getLockedParticipantId();
       if (lockedId !== null && lockedId !== id) {
-        showToast(`Este aparelho já sorteou como ${PARTICIPANTS[lockedId].name}!`);
+        showToast(`Bloqueado! Este aparelho já sorteou como ${PARTICIPANTS[lockedId].name}.`);
         return;
       }
 
@@ -418,25 +505,27 @@
         showReceiverCard(receiverId);
       } else {
         document.getElementById("draw-btn").style.display = "inline-flex";
-        document.getElementById("stage-subtitle").textContent = "Atenção: após sortear, este aparelho ficará bloqueado apenas no seu nome.";
+        document.getElementById("stage-subtitle").textContent = "Atenção: ao sortear, ficará gravado no banco de dados que este aparelho já participou.";
         document.getElementById("result-card").style.display = "none";
       }
     }
 
     async function startDrawForSelected() {
       if (selectedGiverId === null) return;
-      const lockedId = getLockedParticipantId();
-      if (lockedId !== null && lockedId !== selectedGiverId) {
-        showToast("Este aparelho já realizou um sorteio!");
-        return;
-      }
 
       const drawBtn = document.getElementById("draw-btn");
       const spinner = document.getElementById("spinner-box");
       drawBtn.disabled = true;
 
-      // Sincroniza antes para garantir que ninguém sorteou esse mesmo nome segundos antes
+      // Verifica no Firebase antes de sortear se já existe trava para este aparelho ou nome
       await syncFromCloud(false);
+      const lockedId = getLockedParticipantId();
+      if (lockedId !== null && lockedId !== selectedGiverId) {
+        drawBtn.disabled = false;
+        showToast(`Bloqueado no banco: este aparelho já sorteou ${PARTICIPANTS[lockedId].name}!`);
+        backToNames();
+        return;
+      }
       if (drawState.history?.[selectedGiverId]) {
         drawBtn.disabled = false;
         showToast("Esse nome acabou de ser sorteado!");
@@ -454,6 +543,7 @@
           drawBtn.style.display = "none";
           drawBtn.disabled = false;
 
+          const { deviceId, fingerprint } = getDeviceKeys();
           const giver = PARTICIPANTS[selectedGiverId];
           const receiverId = drawState.assignments[selectedGiverId];
           const receiver = PARTICIPANTS[receiverId];
@@ -464,15 +554,12 @@
             receiverName: receiver.name,
             timestamp: Date.now(),
             code: generateCode(),
-            deviceId: getDeviceId()
+            deviceId: deviceId,
+            fingerprint: fingerprint
           };
 
-          // Trava este aparelho exclusivamente neste participante
-          localStorage.setItem(DEVICE_LOCK_KEY, String(selectedGiverId));
-          drawState.history[selectedGiverId] = entry;
-          saveLocalState();
-
-          await saveHistoryEntryToCloud(selectedGiverId, entry);
+          try { localStorage.setItem(DEVICE_LOCK_KEY, String(selectedGiverId)); } catch (e) {}
+          await saveDrawAndLockToCloud(selectedGiverId, entry);
           await syncFromCloud(false);
           renderAll();
           showReceiverCard(receiverId);
@@ -522,18 +609,42 @@
       panel.style.display = panel.style.display === "block" ? "none" : "block";
     }
 
-    function unlockThisDeviceOnly() {
-      localStorage.removeItem(DEVICE_LOCK_KEY);
-      localStorage.removeItem(DEVICE_ID_KEY);
+    async function unlockThisDeviceOnly() {
+      const { deviceId, fingerprint } = getDeviceKeys();
+      try {
+        localStorage.removeItem(DEVICE_LOCK_KEY);
+        localStorage.removeItem(DEVICE_ID_KEY);
+      } catch (e) {}
+      delete drawState.deviceLocks[deviceId];
+      delete drawState.deviceLocks[fingerprint];
+      saveLocalState();
+
+      try {
+        await fetch(getCloudUrl(), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            [`deviceLocks/${deviceId}`]: null,
+            [`deviceLocks/${fingerprint}`]: null
+          })
+        });
+      } catch (e) {}
+
       renderAll();
-      showToast("Bloqueio deste aparelho removido!");
+      showToast("Trava deste aparelho removida do banco!");
     }
 
     async function resetAllDraws() {
-      if (!confirm("Resetar sorteio e histórico no Firebase e neste aparelho?")) return;
-      localStorage.removeItem(DEVICE_LOCK_KEY);
-      localStorage.removeItem(DEVICE_ID_KEY);
-      drawState = { assignments: generateValidAssignments(PARTICIPANTS.length), history: {} };
+      if (!confirm("Resetar sorteio, histórico e travas de aparelhos no Firebase?")) return;
+      try {
+        localStorage.removeItem(DEVICE_LOCK_KEY);
+        localStorage.removeItem(DEVICE_ID_KEY);
+      } catch (e) {}
+      drawState = {
+        assignments: generateValidAssignments(PARTICIPANTS.length),
+        history: {},
+        deviceLocks: {}
+      };
       saveLocalState();
       await resetCloudState();
       renderAll();
