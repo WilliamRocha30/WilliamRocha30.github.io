@@ -23,14 +23,18 @@
     .content { padding: 24px 20px; }
 
     .info-banner { background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e; padding: 12px 15px; border-radius: 10px; font-size: 0.9rem; line-height: 1.45; margin-bottom: 18px; }
+    .device-lock-banner { background: #ecfdf5; border-left: 4px solid #10b981; color: #065f46; padding: 12px 15px; border-radius: 10px; font-size: 0.9rem; line-height: 1.45; margin-bottom: 18px; display: none; }
     .sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; margin-bottom: 14px; }
 
     .names-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; margin-bottom: 24px; }
     .name-btn { background: #f9fafb; border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; font-size: 1rem; font-weight: 700; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: 0.18s; }
-    .name-btn:hover { border-color: var(--primary); background: #fff5f5; transform: translateY(-2px); }
+    .name-btn:hover:not(:disabled) { border-color: var(--primary); background: #fff5f5; transform: translateY(-2px); }
     .name-btn.done { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .name-btn.my-device { border-color: #f59e0b; background: #fffbeb; color: #92400e; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
+    .name-btn:disabled { opacity: 0.52; cursor: not-allowed; }
     .badge { font-size: 0.74rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #e5e7eb; color: #374151; }
     .name-btn.done .badge { background: #dcfce7; color: #15803d; }
+    .name-btn.my-device .badge { background: #fef3c7; color: #b45309; }
 
     .history-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .history-title { font-size: 0.98rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -56,7 +60,7 @@
     .admin-row { padding: 8px 0; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; display: flex; justify-content: space-between; gap: 10px; }
     .admin-row:last-child { border-bottom: none; }
 
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 999; }
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -64,7 +68,7 @@
   <div class="container">
     <div class="header">
       <h1>🎄 Amigo Secreto 🎁</h1>
-      <p>Entre, clique no seu nome, sorteie e registre seu comprovante</p>
+      <p>Entre, clique no seu nome e descubra o seu amigo secreto</p>
     </div>
 
     <div class="content">
@@ -74,9 +78,11 @@
           <button class="link-btn" onclick="syncFromCloud(true)">Atualizar agora</button>
         </div>
 
-        <div class="info-banner">
-          <strong>Histórico em tempo real:</strong> O sorteio e o histórico de quem já clicou ficam salvos no Firebase (com backup local caso fique sem internet).
+        <div class="info-banner" id="default-banner">
+          <strong>Regra de segurança:</strong> Cada aparelho pode sortear <strong>apenas 1 nome</strong>. Escolha o seu nome com atenção!
         </div>
+
+        <div class="device-lock-banner" id="device-lock-banner"></div>
 
         <div class="names-grid" id="names-grid"></div>
 
@@ -113,7 +119,10 @@
       <div class="admin-panel" id="admin-panel">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
           <strong>🔐 Painel do Organizador</strong>
-          <button class="btn btn-danger" style="padding: 8px 12px; font-size: 0.85rem;" onclick="resetAllDraws()">🗑️ Resetar Sorteio e Histórico</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.85rem;" onclick="unlockThisDeviceOnly()">🔓 Liberar só este aparelho</button>
+            <button class="btn btn-danger" style="padding: 8px 12px; font-size: 0.85rem;" onclick="resetAllDraws()">🗑️ Resetar Sorteio e Histórico</button>
+          </div>
         </div>
         <div id="admin-pairs"></div>
       </div>
@@ -135,6 +144,8 @@
 
     const ADMIN_PIN = "1234";
     const STORAGE_KEY = "amigo_secreto_history_willfirebasehistory_v1";
+    const DEVICE_LOCK_KEY = "amigo_secreto_device_owner_v1";
+    const DEVICE_ID_KEY = "amigo_secreto_device_uuid_v1";
 
     const PARTICIPANTS = [
       { id: 0, name: "Maria Carolina", gift: "Necessaire e produto de beleza." },
@@ -157,6 +168,33 @@
       history: {}
     };
     let selectedGiverId = null;
+
+    function getDeviceId() {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).substring(2, 10) + "_" + Date.now().toString(36);
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    }
+
+    function getLockedParticipantId() {
+      const raw = localStorage.getItem(DEVICE_LOCK_KEY);
+      if (raw !== null && raw !== "") {
+        const num = Number(raw);
+        if (!Number.isNaN(num) && PARTICIPANTS[num]) return num;
+      }
+      // Verifica também na nuvem se este deviceId já sorteou alguém
+      const myDev = getDeviceId();
+      for (const p of PARTICIPANTS) {
+        const rec = drawState.history?.[p.id];
+        if (rec && rec.deviceId === myDev) {
+          localStorage.setItem(DEVICE_LOCK_KEY, String(p.id));
+          return p.id;
+        }
+      }
+      return null;
+    }
 
     function getCloudUrl(subPath = "") {
       const base = DB_CONFIG.databaseURL.replace(/\/+$/, "");
@@ -250,11 +288,17 @@
           saveLocalState();
         }
 
+        // Se o histórico da nuvem foi resetado pelo organizador, libera o bloqueio local também
+        const lockedId = getLockedParticipantId();
+        if (lockedId !== null && Object.keys(drawState.history).length === 0) {
+          localStorage.removeItem(DEVICE_LOCK_KEY);
+        }
+
         setSyncBadge("☁️ Firebase sincronizado");
         renderAll();
         if (notify) showToast("Histórico atualizado!");
       } catch (err) {
-        setSyncBadge("⚠️ Erro ao conectar no Firebase (verifique Regras)", true);
+        setSyncBadge("⚠️ Erro ao conectar no Firebase", true);
         if (notify) showToast("Não foi possível ler o Firebase agora.");
       }
     }
@@ -269,7 +313,7 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         setSyncBadge("☁️ Firebase sincronizado");
       } catch (err) {
-        setSyncBadge("⚠️ Salvo localmente (verifique Regras do Firebase)", true);
+        setSyncBadge("⚠️ Salvo localmente (pendente nuvem)", true);
       }
     }
 
@@ -285,24 +329,46 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+      setTimeout(() => t.classList.remove("show"), 2500);
     }
 
     function renderAll() {
       const grid = document.getElementById("names-grid");
       const histList = document.getElementById("history-list");
+      const lockBanner = document.getElementById("device-lock-banner");
+      const defaultBanner = document.getElementById("default-banner");
       grid.innerHTML = "";
       histList.innerHTML = "";
+
+      const lockedId = getLockedParticipantId();
+      if (lockedId !== null) {
+        defaultBanner.style.display = "none";
+        lockBanner.style.display = "block";
+        lockBanner.innerHTML = `🔒 <strong>Aparelho vinculado a ${PARTICIPANTS[lockedId].name}:</strong> Você já realizou o seu sorteio neste celular. Clique no seu nome para rever quem você tirou.`;
+      } else {
+        defaultBanner.style.display = "block";
+        lockBanner.style.display = "none";
+      }
 
       const entries = [];
       PARTICIPANTS.forEach((p) => {
         const rec = drawState.history?.[p.id];
         const done = Boolean(rec);
+        const isMyLockedName = lockedId === p.id;
+        const blockedForThisDevice = lockedId !== null && !isMyLockedName;
+
         if (done) entries.push({ id: p.id, name: p.name, ...rec });
 
         const btn = document.createElement("button");
-        btn.className = `name-btn ${done ? "done" : ""}`;
-        btn.innerHTML = `<span>${p.name}</span><span class="badge">${done ? "✓ Já sorteou" : "Clique para sortear"}</span>`;
+        btn.className = `name-btn ${isMyLockedName ? "my-device" : done ? "done" : ""}`;
+        btn.disabled = blockedForThisDevice || (done && !isMyLockedName);
+
+        let badgeText = "Clique para sortear";
+        if (isMyLockedName) badgeText = "★ Ver meu resultado";
+        else if (done) badgeText = "✓ Já sorteou";
+        else if (blockedForThisDevice) badgeText = "🔒 Bloqueado neste aparelho";
+
+        btn.innerHTML = `<span>${p.name}</span><span class="badge">${badgeText}</span>`;
         btn.onclick = () => selectParticipant(p.id);
         grid.appendChild(btn);
       });
@@ -325,9 +391,20 @@
     }
 
     function selectParticipant(id) {
+      const lockedId = getLockedParticipantId();
+      if (lockedId !== null && lockedId !== id) {
+        showToast(`Este aparelho já sorteou como ${PARTICIPANTS[lockedId].name}!`);
+        return;
+      }
+
+      const rec = drawState.history?.[id];
+      if (rec && lockedId !== id) {
+        showToast("Este participante já realizou o sorteio em outro aparelho.");
+        return;
+      }
+
       selectedGiverId = id;
       const giver = PARTICIPANTS[id];
-      const rec = drawState.history?.[id];
 
       document.getElementById("selection-view").style.display = "none";
       document.getElementById("draw-stage").style.display = "block";
@@ -337,20 +414,35 @@
       if (rec) {
         const receiverId = typeof rec.receiverId === "number" ? rec.receiverId : drawState.assignments[id];
         document.getElementById("draw-btn").style.display = "none";
-        document.getElementById("stage-subtitle").textContent = "Você já sorteou:";
+        document.getElementById("stage-subtitle").textContent = "Seu amigo secreto sorteado é:";
         showReceiverCard(receiverId);
       } else {
         document.getElementById("draw-btn").style.display = "inline-flex";
-        document.getElementById("stage-subtitle").textContent = "Certifique-se de que ninguém está olhando e clique para sortear.";
+        document.getElementById("stage-subtitle").textContent = "Atenção: após sortear, este aparelho ficará bloqueado apenas no seu nome.";
         document.getElementById("result-card").style.display = "none";
       }
     }
 
-    function startDrawForSelected() {
+    async function startDrawForSelected() {
       if (selectedGiverId === null) return;
+      const lockedId = getLockedParticipantId();
+      if (lockedId !== null && lockedId !== selectedGiverId) {
+        showToast("Este aparelho já realizou um sorteio!");
+        return;
+      }
+
       const drawBtn = document.getElementById("draw-btn");
       const spinner = document.getElementById("spinner-box");
       drawBtn.disabled = true;
+
+      // Sincroniza antes para garantir que ninguém sorteou esse mesmo nome segundos antes
+      await syncFromCloud(false);
+      if (drawState.history?.[selectedGiverId]) {
+        drawBtn.disabled = false;
+        showToast("Esse nome acabou de ser sorteado!");
+        backToNames();
+        return;
+      }
 
       let ticks = 0;
       const interval = setInterval(async () => {
@@ -371,11 +463,15 @@
             receiverId: receiverId,
             receiverName: receiver.name,
             timestamp: Date.now(),
-            code: generateCode()
+            code: generateCode(),
+            deviceId: getDeviceId()
           };
 
+          // Trava este aparelho exclusivamente neste participante
+          localStorage.setItem(DEVICE_LOCK_KEY, String(selectedGiverId));
           drawState.history[selectedGiverId] = entry;
           saveLocalState();
+
           await saveHistoryEntryToCloud(selectedGiverId, entry);
           await syncFromCloud(false);
           renderAll();
@@ -426,8 +522,17 @@
       panel.style.display = panel.style.display === "block" ? "none" : "block";
     }
 
+    function unlockThisDeviceOnly() {
+      localStorage.removeItem(DEVICE_LOCK_KEY);
+      localStorage.removeItem(DEVICE_ID_KEY);
+      renderAll();
+      showToast("Bloqueio deste aparelho removido!");
+    }
+
     async function resetAllDraws() {
       if (!confirm("Resetar sorteio e histórico no Firebase e neste aparelho?")) return;
+      localStorage.removeItem(DEVICE_LOCK_KEY);
+      localStorage.removeItem(DEVICE_ID_KEY);
       drawState = { assignments: generateValidAssignments(PARTICIPANTS.length), history: {} };
       saveLocalState();
       await resetCloudState();
