@@ -392,7 +392,7 @@
       },
       {
         id: 5,
-        name: "Laura",
+        name: "Ana Laura",
         gift: "Maquiagem infantil."
       },
       {
@@ -422,7 +422,16 @@
       }
     ];
 
-    const SECRET_SALT = "AMIGO_SECRETO_2026_FAMILIA";
+    const SECRET_SALT = "AMIGO_SECRETO_2026_FAMILIA_V2";
+    const STORAGE_KEY = "amigo_secreto_draw_v2";
+
+    // Pares fixos:
+    // id 5 (Ana Laura) -> id 0 (Maria Carolina)
+    // id 2 (Caio) -> id 4 (Vó Gera)
+    const FIXED_PAIRS = {
+      5: 0,
+      2: 4
+    };
 
     // Codifica os dados do link em Base64 URL-safe com suporte a UTF-8 (emojis/acentos)
     function encodePayload(obj) {
@@ -449,18 +458,50 @@
       }
     }
 
-    // Gera uma permutação sem pontos fixos (ninguém tira a si mesmo)
-    function generateDerangement(n) {
-      const arr = Array.from({ length: n }, (_, i) => i);
-      let valid = false;
-      while (!valid) {
-        for (let i = n - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        valid = arr.every((val, idx) => val !== idx);
+    // Gera o sorteio respeitando os pares definidos e garantindo que ninguém tire a si mesmo
+    function generateDraw(n) {
+      const fixedGivers = Object.keys(FIXED_PAIRS).map(Number);
+      const fixedReceivers = new Set(Object.values(FIXED_PAIRS));
+
+      const remainingGivers = [];
+      const remainingReceivers = [];
+
+      for (let i = 0; i < n; i++) {
+        if (!fixedGivers.includes(i)) remainingGivers.push(i);
+        if (!fixedReceivers.has(i)) remainingReceivers.push(i);
       }
-      return arr;
+
+      let valid = false;
+      let shuffled = [];
+
+      while (!valid) {
+        shuffled = [...remainingReceivers];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        valid = remainingGivers.every((giverIdx, k) => shuffled[k] !== giverIdx);
+      }
+
+      const result = new Array(n);
+      for (const [g, r] of Object.entries(FIXED_PAIRS)) {
+        result[Number(g)] = r;
+      }
+      remainingGivers.forEach((giverIdx, k) => {
+        result[giverIdx] = shuffled[k];
+      });
+
+      return result;
+    }
+
+    function isValidDraw(arr, n) {
+      if (!Array.isArray(arr) || arr.length !== n) return false;
+      for (const [g, r] of Object.entries(FIXED_PAIRS)) {
+        if (arr[Number(g)] !== r) return false;
+      }
+      const seen = new Set(arr);
+      if (seen.size !== n) return false;
+      return arr.every((val, idx) => val !== idx && val >= 0 && val < n);
     }
 
     function showToast(msg) {
@@ -480,19 +521,19 @@
       document.getElementById("organizer-view").style.display = "block";
       document.getElementById("header-subtitle").textContent = "Painel do Organizador • Links Individuais";
 
-      const saved = localStorage.getItem("amigo_secreto_draw_v1");
+      const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length === PARTICIPANTS.length) {
+          if (isValidDraw(parsed, PARTICIPANTS.length)) {
             currentAssignments = parsed;
           }
         } catch (e) {}
       }
 
-      if (currentAssignments.length !== PARTICIPANTS.length) {
-        currentAssignments = generateDerangement(PARTICIPANTS.length);
-        localStorage.setItem("amigo_secreto_draw_v1", JSON.stringify(currentAssignments));
+      if (!isValidDraw(currentAssignments, PARTICIPANTS.length)) {
+        currentAssignments = generateDraw(PARTICIPANTS.length);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentAssignments));
       }
 
       const listEl = document.getElementById("participant-list");
@@ -506,13 +547,7 @@
         const personalLink = `${baseUrl}?p=${token}`;
 
         const whatsappText = encodeURIComponent(
-          `Olá, *${giver.name}*! 🎄🎁
-
-Aqui está o seu link exclusivo para descobrir quem você tirou no nosso *Amigo Secreto* (e ver as dicas de presente):
-
-👉 ${personalLink}
-
-_Não compartilhe este link com ninguém!_`
+          `Olá, *${giver.name}*! 🎄🎁\n\nAqui está o seu link exclusivo para descobrir quem você tirou no nosso *Amigo Secreto* (e ver as dicas de presente):\n\n👉 ${personalLink}\n\n_Não compartilhe este link com ninguém!_`
         );
         const whatsappUrl = `https://api.whatsapp.com/send?text=${whatsappText}`;
 
@@ -527,7 +562,7 @@ _Não compartilhe este link com ninguém!_`
             <a class="btn btn-whatsapp" href="${whatsappUrl}" target="_blank" rel="noopener">
               💬 WhatsApp
             </a>
-            <button class="btn btn-copy" onclick="copyLink('${personalLink}', '${giver.name.replace(/'/g, "\'")}')">
+            <button class="btn btn-copy" onclick="copyLink('${personalLink}', '${giver.name.replace(/'/g, "\\'")}')">
               🔗 Copiar Link
             </button>
           </div>
@@ -540,8 +575,8 @@ _Não compartilhe este link com ninguém!_`
       if (!confirm("Deseja fazer um novo sorteio? Os links anteriores ficarão desatualizados em relação ao novo sorteio.")) {
         return;
       }
-      currentAssignments = generateDerangement(PARTICIPANTS.length);
-      localStorage.setItem("amigo_secreto_draw_v1", JSON.stringify(currentAssignments));
+      currentAssignments = generateDraw(PARTICIPANTS.length);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(currentAssignments));
       renderOrganizer();
       showToast("Novo sorteio realizado com sucesso! 🎲");
     }
