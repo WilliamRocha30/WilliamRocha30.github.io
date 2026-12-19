@@ -9,304 +9,111 @@
       --bg: linear-gradient(135deg, #14213d 0%, #2b192e 100%);
       --card: #ffffff;
       --primary: #d62828;
-      --primary-hover: #b21e1e;
-      --secondary: #1f8a70;
       --accent: #f77f00;
       --text: #1f2937;
       --muted: #6b7280;
       --border: #e5e7eb;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 24px 14px; }
+    .container { width: 100%; max-width: 740px; background: var(--card); border-radius: 22px; box-shadow: 0 22px 48px rgba(0,0,0,0.35); overflow: hidden; }
+    .header { background: linear-gradient(135deg, #d62828, #9b1c1c); color: #fff; padding: 28px 22px; text-align: center; }
+    .header h1 { font-size: 1.9rem; margin-bottom: 6px; }
+    .content { padding: 24px 20px; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 24px 14px;
-    }
+    .info-banner { background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e; padding: 12px 15px; border-radius: 10px; font-size: 0.9rem; line-height: 1.45; margin-bottom: 18px; }
+    .sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; margin-bottom: 14px; }
 
-    .container {
-      width: 100%;
-      max-width: 720px;
-      background: var(--card);
-      border-radius: 22px;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
-      overflow: hidden;
-    }
+    .names-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .name-btn { background: #f9fafb; border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; font-size: 1rem; font-weight: 700; color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: 0.18s; }
+    .name-btn:hover { border-color: var(--primary); background: #fff5f5; transform: translateY(-2px); }
+    .name-btn.done { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .badge { font-size: 0.74rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #e5e7eb; color: #374151; }
+    .name-btn.done .badge { background: #dcfce7; color: #15803d; }
 
-    .header {
-      background: linear-gradient(135deg, #d62828, #9b1c1c);
-      color: #fff;
-      padding: 28px 22px;
-      text-align: center;
-    }
+    .history-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .history-title { font-size: 0.98rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .history-list { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+    .history-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .history-meta { color: var(--muted); font-size: 0.8rem; }
 
-    .header h1 {
-      font-size: 1.9rem;
-      margin-bottom: 6px;
-    }
+    .draw-stage { display: none; text-align: center; padding: 10px 4px; }
+    .btn { border: none; border-radius: 12px; padding: 12px 18px; font-size: 0.98rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: linear-gradient(135deg, #d62828, #f77f00); color: #fff; }
+    .btn-secondary { background: #f3f4f6; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .spinner-box { font-size: 1.5rem; font-weight: 800; color: var(--accent); margin: 20px 0; min-height: 42px; }
 
-    .header p {
-      font-size: 0.96rem;
-      opacity: 0.92;
-    }
+    .result-card { display: none; margin-top: 18px; background: #fff8f6; border: 2px dashed var(--primary); border-radius: 16px; padding: 22px 18px; }
+    .result-name { font-size: 2rem; font-weight: 800; color: var(--primary); margin: 8px 0 14px; }
+    .gift-box { background: #fff; border: 1px solid #fecaca; border-radius: 12px; padding: 14px; text-align: left; line-height: 1.5; }
 
-    .content {
-      padding: 24px 20px;
-    }
+    .footer-bar { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.85rem; color: var(--muted); }
+    .link-btn { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 0.84rem; }
 
-    .info-banner {
-      background: #fef3c7;
-      border-left: 4px solid #f59e0b;
-      color: #92400e;
-      padding: 12px 15px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      line-height: 1.45;
-      margin-bottom: 20px;
-    }
+    .admin-panel { display: none; margin-top: 18px; background: #f9fafb; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .admin-row { padding: 8px 0; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; display: flex; justify-content: space-between; gap: 10px; }
+    .admin-row:last-child { border-bottom: none; }
 
-    .names-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 12px;
-    }
-
-    .name-btn {
-      background: #f9fafb;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 15px 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.18s ease;
-    }
-
-    .name-btn:hover {
-      border-color: var(--primary);
-      background: #fff5f5;
-      transform: translateY(-2px);
-    }
-
-    .name-btn.done {
-      border-color: #86efac;
-      background: #f0fdf4;
-      color: #166534;
-    }
-
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #e5e7eb;
-      color: #374151;
-    }
-
-    .name-btn.done .badge {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .draw-stage {
-      display: none;
-      text-align: center;
-      padding: 10px 4px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 13px 20px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.18s ease;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #d62828, #f77f00);
-      color: #fff;
-      box-shadow: 0 10px 22px rgba(214, 40, 40, 0.28);
-    }
-
-    .btn-secondary {
-      background: #f3f4f6;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: #dc2626;
-      color: #fff;
-    }
-
-    .spinner-box {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--accent);
-      margin: 22px 0;
-      min-height: 44px;
-    }
-
-    .result-card {
-      display: none;
-      margin-top: 20px;
-      background: #fff8f6;
-      border: 2px dashed var(--primary);
-      border-radius: 16px;
-      padding: 24px 18px;
-    }
-
-    .result-name {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 8px 0 16px;
-    }
-
-    .gift-box {
-      background: #fff;
-      border: 1px solid #fecaca;
-      border-radius: 12px;
-      padding: 15px;
-      text-align: left;
-      line-height: 1.5;
-    }
-
-    .footer-bar {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      text-decoration: underline;
-      cursor: pointer;
-      font-size: 0.84rem;
-    }
-
-    .admin-panel {
-      display: none;
-      margin-top: 18px;
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
-    .admin-row {
-      padding: 8px 0;
-      border-bottom: 1px solid #e5e7eb;
-      font-size: 0.92rem;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .admin-row:last-child {
-      border-bottom: none;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #111827;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      opacity: 0;
-      transition: opacity 0.25s;
-      pointer-events: none;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <h1>🎄 Amigo Secreto 🎁</h1>
-      <p>Entre, clique no seu nome e sorteie o seu amigo secreto</p>
+      <p>Entre, clique no seu nome, sorteie e registre seu comprovante</p>
     </div>
 
     <div class="content">
-      <!-- Seleção por nome -->
       <div id="selection-view">
-        <div class="info-banner">
-          <strong>Como participar:</strong> Clique apenas no <strong>seu nome</strong> para sortear e ver as dicas de presente. Depois de sortear, o resultado fica salvo neste aparelho.
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="sync-status" id="sync-status">🔄 Sincronizando...</span>
+          <button class="link-btn" onclick="syncFromCloud(true)">Atualizar agora</button>
         </div>
+
+        <div class="info-banner">
+          <strong>Histórico em tempo real:</strong> O sorteio e o histórico de quem já clicou ficam salvos no Firebase (com backup local caso fique sem internet).
+        </div>
+
         <div class="names-grid" id="names-grid"></div>
+
+        <div class="history-box">
+          <div class="history-title">
+            <span>🕒 Histórico de quem já sorteou</span>
+            <span class="badge" id="history-count">0 registros</span>
+          </div>
+          <ul class="history-list" id="history-list"></ul>
+        </div>
       </div>
 
-      <!-- Etapa de sorteio/revelação do participante -->
       <div class="draw-stage" id="draw-stage">
-        <button class="btn btn-secondary" onclick="backToNames()" style="margin-bottom: 16px;">
-          ⬅️ Trocar / Voltar aos nomes
-        </button>
+        <button class="btn btn-secondary" onclick="backToNames()" style="margin-bottom: 16px;">⬅️ Voltar aos nomes</button>
+        <h2 id="selected-greeting" style="font-size: 1.4rem; margin-bottom: 8px;">Olá!</h2>
+        <p id="stage-subtitle" style="color: var(--muted); margin-bottom: 16px;">Clique para sortear o seu amigo secreto.</p>
 
-        <h2 id="selected-greeting" style="font-size: 1.4rem; margin-bottom: 10px;">Olá!</h2>
-        <p id="stage-subtitle" style="color: var(--muted); margin-bottom: 18px;">
-          Clique no botão abaixo para sortear o seu amigo secreto.
-        </p>
-
-        <button class="btn btn-primary" id="draw-btn" onclick="startDrawForSelected()">
-          🎲 Sortear meu Amigo Secreto
-        </button>
-
+        <button class="btn btn-primary" id="draw-btn" onclick="startDrawForSelected()">🎲 Sortear meu Amigo Secreto</button>
         <div class="spinner-box" id="spinner-box"></div>
 
         <div class="result-card" id="result-card">
-          <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted);">
-            Você tirou:
-          </div>
+          <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted);">Você tirou:</div>
           <div class="result-name" id="result-name">---</div>
           <div class="gift-box">
             <strong style="color: #991b1b; display: block; margin-bottom: 6px;">🎁 Dicas de presente:</strong>
             <span id="result-gift">---</span>
           </div>
+          <div style="margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="copyReceipt()">📋 Copiar comprovante (sem revelar)</button>
+          </div>
         </div>
       </div>
 
-      <!-- Painel secreto do organizador -->
       <div class="admin-panel" id="admin-panel">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
-          <strong>🔐 Painel do Organizador (Conferência)</strong>
-          <button class="btn btn-danger" style="padding: 8px 12px; font-size: 0.85rem;" onclick="resetAllDraws()">
-            🗑️ Resetar Sorteio Completo
-          </button>
+          <strong>🔐 Painel do Organizador</strong>
+          <button class="btn btn-danger" style="padding: 8px 12px; font-size: 0.85rem;" onclick="resetAllDraws()">🗑️ Resetar Sorteio e Histórico</button>
         </div>
         <div id="admin-pairs"></div>
       </div>
@@ -321,8 +128,13 @@
   <div class="toast" id="toast">Pronto!</div>
 
   <script>
-    const ADMIN_PIN = "1234"; // Altere aqui se quiser outra senha
-    const STORAGE_KEY = "amigo_secreto_self_draw_v1";
+    const DB_CONFIG = {
+      databaseURL: "https://willfirebasehistory-default-rtdb.firebaseio.com",
+      roomPath: "amigo_secreto_2026"
+    };
+
+    const ADMIN_PIN = "1234";
+    const STORAGE_KEY = "amigo_secreto_history_willfirebasehistory_v1";
 
     const PARTICIPANTS = [
       { id: 0, name: "Maria Carolina", gift: "Necessaire e produto de beleza." },
@@ -338,22 +150,27 @@
       { id: 10, name: "Kalzinho", gift: "Perfume/desodorante O Boticário: Portinari, Kazar..." }
     ];
 
-    // Regras fixas solicitadas:
-    // Ana Laura (5) -> Maria Carolina (0)
-    // Caio (2) -> Vó Gera (4)
     const FIXED_PAIRS = { 5: 0, 2: 4 };
 
     let drawState = {
-      assignments: [], // assignments[giverId] = receiverId
-      drawnBy: {}      // drawnBy[giverId] = true quando a pessoa já sorteou
+      assignments: [],
+      history: {}
     };
-
     let selectedGiverId = null;
+
+    function getCloudUrl(subPath = "") {
+      const base = DB_CONFIG.databaseURL.replace(/\/+$/, "");
+      const path = subPath ? `${DB_CONFIG.roomPath}/${subPath}` : DB_CONFIG.roomPath;
+      return `${base}/${path}.json`;
+    }
+
+    function generateCode() {
+      return Math.random().toString(36).substring(2, 6).toUpperCase();
+    }
 
     function generateValidAssignments(n) {
       const fixedGivers = Object.keys(FIXED_PAIRS).map(Number);
       const fixedReceivers = new Set(Object.values(FIXED_PAIRS));
-
       const remainingGivers = [];
       const remainingReceivers = [];
 
@@ -374,49 +191,94 @@
       }
 
       const result = new Array(n);
-      for (const [g, r] of Object.entries(FIXED_PAIRS)) {
-        result[Number(g)] = r;
-      }
-      remainingGivers.forEach((giverIdx, k) => {
-        result[giverIdx] = shuffled[k];
-      });
+      for (const [g, r] of Object.entries(FIXED_PAIRS)) result[Number(g)] = r;
+      remainingGivers.forEach((giverIdx, k) => { result[giverIdx] = shuffled[k]; });
       return result;
     }
 
     function isValidAssignments(arr, n) {
       if (!Array.isArray(arr) || arr.length !== n) return false;
-      for (const [g, r] of Object.entries(FIXED_PAIRS)) {
-        if (arr[Number(g)] !== r) return false;
-      }
+      for (const [g, r] of Object.entries(FIXED_PAIRS)) if (arr[Number(g)] !== r) return false;
       const seen = new Set(arr);
-      if (seen.size !== n) return false;
-      return arr.every((val, idx) => val !== idx && val >= 0 && val < n);
+      return seen.size === n && arr.every((val, idx) => val !== idx && val >= 0 && val < n);
     }
 
-    function loadDrawState() {
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && isValidAssignments(parsed.assignments, PARTICIPANTS.length)) {
-            drawState = {
-              assignments: parsed.assignments,
-              drawnBy: parsed.drawnBy || {}
-            };
+            drawState = { assignments: parsed.assignments, history: parsed.history || {} };
             return;
           }
         }
       } catch (e) {}
-
-      drawState = {
-        assignments: generateValidAssignments(PARTICIPANTS.length),
-        drawnBy: {}
-      };
-      saveDrawState();
+      drawState = { assignments: generateValidAssignments(PARTICIPANTS.length), history: {} };
     }
 
-    function saveDrawState() {
+    function saveLocalState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(drawState));
+    }
+
+    function setSyncBadge(text, isError = false) {
+      const el = document.getElementById("sync-status");
+      el.textContent = text;
+      el.style.background = isError ? "#fee2e2" : "#dcfce7";
+      el.style.color = isError ? "#991b1b" : "#166534";
+    }
+
+    async function syncFromCloud(notify = false) {
+      try {
+        const res = await fetch(getCloudUrl(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        if (!data || !isValidAssignments(data.assignments, PARTICIPANTS.length)) {
+          const initialPayload = {
+            assignments: drawState.assignments,
+            history: drawState.history || {}
+          };
+          await fetch(getCloudUrl(), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(initialPayload)
+          });
+        } else {
+          drawState.assignments = data.assignments;
+          drawState.history = data.history || {};
+          saveLocalState();
+        }
+
+        setSyncBadge("☁️ Firebase sincronizado");
+        renderAll();
+        if (notify) showToast("Histórico atualizado!");
+      } catch (err) {
+        setSyncBadge("⚠️ Erro ao conectar no Firebase (verifique Regras)", true);
+        if (notify) showToast("Não foi possível ler o Firebase agora.");
+      }
+    }
+
+    async function saveHistoryEntryToCloud(giverId, entry) {
+      try {
+        const res = await fetch(getCloudUrl(`history/${giverId}`), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setSyncBadge("☁️ Firebase sincronizado");
+      } catch (err) {
+        setSyncBadge("⚠️ Salvo localmente (verifique Regras do Firebase)", true);
+      }
+    }
+
+    async function resetCloudState() {
+      await fetch(getCloudUrl(), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assignments: drawState.assignments, history: {} })
+      });
     }
 
     function showToast(msg) {
@@ -426,42 +288,57 @@
       setTimeout(() => t.classList.remove("show"), 2200);
     }
 
-    function renderNamesGrid() {
+    function renderAll() {
       const grid = document.getElementById("names-grid");
+      const histList = document.getElementById("history-list");
       grid.innerHTML = "";
+      histList.innerHTML = "";
 
-      let count = 0;
+      const entries = [];
       PARTICIPANTS.forEach((p) => {
-        const alreadyDrawn = Boolean(drawState.drawnBy[p.id]);
-        if (alreadyDrawn) count++;
+        const rec = drawState.history?.[p.id];
+        const done = Boolean(rec);
+        if (done) entries.push({ id: p.id, name: p.name, ...rec });
 
         const btn = document.createElement("button");
-        btn.className = `name-btn ${alreadyDrawn ? "done" : ""}`;
-        btn.innerHTML = `
-          <span>${p.name}</span>
-          <span class="badge">${alreadyDrawn ? "✓ Já sorteou" : "Clique para sortear"}</span>
-        `;
+        btn.className = `name-btn ${done ? "done" : ""}`;
+        btn.innerHTML = `<span>${p.name}</span><span class="badge">${done ? "✓ Já sorteou" : "Clique para sortear"}</span>`;
         btn.onclick = () => selectParticipant(p.id);
         grid.appendChild(btn);
       });
 
-      document.getElementById("progress-text").textContent = `${count} de ${PARTICIPANTS.length} sortearam`;
+      entries.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      document.getElementById("progress-text").textContent = `${entries.length} de ${PARTICIPANTS.length} sortearam`;
+      document.getElementById("history-count").textContent = `${entries.length} registro(s)`;
+
+      if (entries.length === 0) {
+        histList.innerHTML = `<li class="history-item"><span class="history-meta">Ninguém sorteou ainda.</span></li>`;
+      } else {
+        entries.forEach((e) => {
+          const dt = new Date(e.timestamp).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+          const li = document.createElement("li");
+          li.className = "history-item";
+          li.innerHTML = `<strong>✓ ${e.name}</strong><span class="history-meta">${dt} • Cód: ${e.code}</span>`;
+          histList.appendChild(li);
+        });
+      }
     }
 
     function selectParticipant(id) {
       selectedGiverId = id;
       const giver = PARTICIPANTS[id];
-      const alreadyDrawn = Boolean(drawState.drawnBy[id]);
+      const rec = drawState.history?.[id];
 
       document.getElementById("selection-view").style.display = "none";
       document.getElementById("draw-stage").style.display = "block";
       document.getElementById("selected-greeting").textContent = `Olá, ${giver.name}! 👋`;
       document.getElementById("spinner-box").textContent = "";
 
-      if (alreadyDrawn) {
+      if (rec) {
+        const receiverId = typeof rec.receiverId === "number" ? rec.receiverId : drawState.assignments[id];
         document.getElementById("draw-btn").style.display = "none";
-        document.getElementById("stage-subtitle").textContent = "Você já realizou o seu sorteio neste aparelho:";
-        showReceiverCard(drawState.assignments[id]);
+        document.getElementById("stage-subtitle").textContent = "Você já sorteou:";
+        showReceiverCard(receiverId);
       } else {
         document.getElementById("draw-btn").style.display = "inline-flex";
         document.getElementById("stage-subtitle").textContent = "Certifique-se de que ninguém está olhando e clique para sortear.";
@@ -476,9 +353,8 @@
       drawBtn.disabled = true;
 
       let ticks = 0;
-      const interval = setInterval(() => {
-        const randomPerson = PARTICIPANTS[Math.floor(Math.random() * PARTICIPANTS.length)];
-        spinner.textContent = `🎁 ${randomPerson.name}...`;
+      const interval = setInterval(async () => {
+        spinner.textContent = `🎁 ${PARTICIPANTS[Math.floor(Math.random() * PARTICIPANTS.length)].name}...`;
         ticks++;
         if (ticks >= 12) {
           clearInterval(interval);
@@ -486,10 +362,24 @@
           drawBtn.style.display = "none";
           drawBtn.disabled = false;
 
-          drawState.drawnBy[selectedGiverId] = true;
-          saveDrawState();
-          renderNamesGrid();
-          showReceiverCard(drawState.assignments[selectedGiverId]);
+          const giver = PARTICIPANTS[selectedGiverId];
+          const receiverId = drawState.assignments[selectedGiverId];
+          const receiver = PARTICIPANTS[receiverId];
+
+          const entry = {
+            giverName: giver.name,
+            receiverId: receiverId,
+            receiverName: receiver.name,
+            timestamp: Date.now(),
+            code: generateCode()
+          };
+
+          drawState.history[selectedGiverId] = entry;
+          saveLocalState();
+          await saveHistoryEntryToCloud(selectedGiverId, entry);
+          await syncFromCloud(false);
+          renderAll();
+          showReceiverCard(receiverId);
         }
       }, 95);
     }
@@ -501,49 +391,60 @@
       document.getElementById("result-card").style.display = "block";
     }
 
+    function copyReceipt() {
+      const giver = PARTICIPANTS[selectedGiverId];
+      const rec = drawState.history?.[selectedGiverId];
+      if (!giver || !rec) return;
+      const dt = new Date(rec.timestamp).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+      const text = `✅ Amigo Secreto: *${giver.name}* já sorteou em ${dt} (cód: ${rec.code}).`;
+      navigator.clipboard?.writeText(text).then(() => showToast("Comprovante copiado!"));
+    }
+
     function backToNames() {
       selectedGiverId = null;
       document.getElementById("draw-stage").style.display = "none";
       document.getElementById("selection-view").style.display = "block";
+      syncFromCloud(false);
     }
 
     function openAdmin() {
-      const pin = prompt("Digite a senha do organizador:");
-      if (pin !== ADMIN_PIN) {
-        showToast("Senha incorreta!");
-        return;
-      }
+      if (prompt("Senha do organizador:") !== ADMIN_PIN) return showToast("Senha incorreta!");
       const panel = document.getElementById("admin-panel");
-      const pairsDiv = document.getElementById("admin-pairs");
-      pairsDiv.innerHTML = "";
+      const pairs = document.getElementById("admin-pairs");
+      pairs.innerHTML = "";
 
       PARTICIPANTS.forEach((giver) => {
         const receiver = PARTICIPANTS[drawState.assignments[giver.id]];
-        const status = drawState.drawnBy[giver.id] ? "✓ Sorteou" : "⏳ Pendente";
-        const row = document.createElement("div");
-        row.className = "admin-row";
-        row.innerHTML = `<span><strong>${giver.name}</strong> → ${receiver.name}</span><span>${status}</span>`;
-        pairsDiv.appendChild(row);
+        const rec = drawState.history?.[giver.id];
+        const status = rec ? `✓ ${new Date(rec.timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : "⏳ Pendente";
+        const div = document.createElement("div");
+        div.className = "admin-row";
+        div.innerHTML = `<span><strong>${giver.name}</strong> → ${receiver.name}</span><span>${status}</span>`;
+        pairs.appendChild(div);
       });
 
       panel.style.display = panel.style.display === "block" ? "none" : "block";
     }
 
-    function resetAllDraws() {
-      if (!confirm("Resetar todo o sorteio e gerar novas combinações (mantendo as regras fixas)?")) return;
-      drawState = {
-        assignments: generateValidAssignments(PARTICIPANTS.length),
-        drawnBy: {}
-      };
-      saveDrawState();
-      renderNamesGrid();
+    async function resetAllDraws() {
+      if (!confirm("Resetar sorteio e histórico no Firebase e neste aparelho?")) return;
+      drawState = { assignments: generateValidAssignments(PARTICIPANTS.length), history: {} };
+      saveLocalState();
+      await resetCloudState();
+      renderAll();
       document.getElementById("admin-panel").style.display = "none";
       backToNames();
-      showToast("Sorteio resetado!");
+      showToast("Resetado!");
     }
 
-    loadDrawState();
-    renderNamesGrid();
+    loadLocalState();
+    renderAll();
+    syncFromCloud(false);
+    setInterval(() => {
+      if (document.getElementById("selection-view").style.display !== "none") {
+        syncFromCloud(false);
+      }
+    }, 15000);
   </script>
 </body>
 </html>
