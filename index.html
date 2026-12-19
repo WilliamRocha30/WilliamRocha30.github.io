@@ -6,15 +6,14 @@
   <title>Amigo Secreto 🎄🎁</title>
   <style>
     :root {
-      --bg-gradient: linear-gradient(135deg, #1a2a3a 0%, #2c1e2e 100%);
-      --card-bg: #ffffff;
+      --bg: linear-gradient(135deg, #14213d 0%, #2b192e 100%);
+      --card: #ffffff;
       --primary: #d62828;
       --primary-hover: #b21e1e;
-      --secondary: #2a9d8f;
-      --secondary-hover: #21867a;
+      --secondary: #1f8a70;
       --accent: #f77f00;
-      --text-dark: #1f2937;
-      --text-muted: #6b7280;
+      --text: #1f2937;
+      --muted: #6b7280;
       --border: #e5e7eb;
     }
 
@@ -26,263 +25,214 @@
     }
 
     body {
-      background: var(--bg-gradient);
-      color: var(--text-dark);
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 24px 16px;
+      padding: 24px 14px;
     }
 
     .container {
       width: 100%;
-      max-width: 680px;
-      background: var(--card-bg);
-      border-radius: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      max-width: 720px;
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
       overflow: hidden;
-      animation: fadeIn 0.4s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .header {
       background: linear-gradient(135deg, #d62828, #9b1c1c);
       color: #fff;
-      padding: 28px 24px;
+      padding: 28px 22px;
       text-align: center;
     }
 
     .header h1 {
-      font-size: 1.8rem;
+      font-size: 1.9rem;
       margin-bottom: 6px;
-      letter-spacing: -0.5px;
     }
 
     .header p {
-      font-size: 0.95rem;
-      opacity: 0.9;
+      font-size: 0.96rem;
+      opacity: 0.92;
     }
 
     .content {
-      padding: 24px;
+      padding: 24px 20px;
     }
 
-    .alert-box {
+    .info-banner {
       background: #fef3c7;
       border-left: 4px solid #f59e0b;
       color: #92400e;
-      padding: 12px 16px;
-      border-radius: 8px;
+      padding: 12px 15px;
+      border-radius: 10px;
       font-size: 0.9rem;
-      margin-bottom: 20px;
       line-height: 1.45;
+      margin-bottom: 20px;
     }
 
-    .toolbar {
+    .names-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .name-btn {
+      background: #f9fafb;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .name-btn:hover {
+      border-color: var(--primary);
+      background: #fff5f5;
+      transform: translateY(-2px);
+    }
+
+    .name-btn.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .name-btn.done .badge {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .draw-stage {
+      display: none;
+      text-align: center;
+      padding: 10px 4px;
     }
 
     .btn {
       border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-      text-decoration: none;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
+      gap: 8px;
+      transition: all 0.18s ease;
     }
 
     .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-whatsapp {
-      background: #25d366;
-      color: #fff;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-    }
-
-    .btn-whatsapp:hover {
-      background: #1ebe5d;
-    }
-
-    .btn-copy {
-      background: #f3f4f6;
-      color: var(--text-dark);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      font-size: 0.85rem;
-    }
-
-    .btn-copy:hover {
-      background: #e5e7eb;
-    }
-
-    .participant-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .participant-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: #fafafa;
-      transition: border-color 0.2s;
-    }
-
-    .participant-card:hover {
-      border-color: #d1d5db;
-    }
-
-    .participant-info {
-      flex: 1;
-      min-width: 180px;
-    }
-
-    .participant-name {
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--text-dark);
-    }
-
-    .participant-status {
-      font-size: 0.8rem;
-      color: var(--secondary);
-      margin-top: 2px;
-      font-weight: 500;
-    }
-
-    .participant-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Participant Reveal View */
-    .reveal-box {
-      text-align: center;
-      padding: 12px 0;
-    }
-
-    .greeting {
-      font-size: 1.35rem;
-      margin-bottom: 12px;
-      color: var(--text-dark);
-    }
-
-    .instruction {
-      color: var(--text-muted);
-      font-size: 0.98rem;
-      margin-bottom: 24px;
-      line-height: 1.5;
-    }
-
-    .btn-reveal {
       background: linear-gradient(135deg, #d62828, #f77f00);
       color: #fff;
-      font-size: 1.15rem;
-      padding: 16px 28px;
-      border-radius: 14px;
-      box-shadow: 0 8px 20px rgba(214, 40, 40, 0.35);
-      width: 100%;
-      max-width: 340px;
+      box-shadow: 0 10px 22px rgba(214, 40, 40, 0.28);
     }
 
-    .btn-reveal:hover {
-      filter: brightness(1.06);
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .spinner-box {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 22px 0;
+      min-height: 44px;
     }
 
     .result-card {
       display: none;
-      margin-top: 24px;
+      margin-top: 20px;
       background: #fff8f6;
       border: 2px dashed var(--primary);
       border-radius: 16px;
-      padding: 24px 20px;
-      animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.88); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    .result-label {
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      padding: 24px 18px;
     }
 
     .result-name {
       font-size: 2rem;
       font-weight: 800;
       color: var(--primary);
-      margin-bottom: 18px;
+      margin: 8px 0 16px;
     }
 
     .gift-box {
-      background: #ffffff;
+      background: #fff;
       border: 1px solid #fecaca;
       border-radius: 12px;
-      padding: 16px;
+      padding: 15px;
       text-align: left;
-    }
-
-    .gift-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #991b1b;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .gift-text {
-      font-size: 0.98rem;
-      color: var(--text-dark);
       line-height: 1.5;
     }
 
-    .footer-note {
-      margin-top: 24px;
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--text-muted);
+    .footer-bar {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .admin-panel {
+      display: none;
+      margin-top: 18px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .admin-row {
+      padding: 8px 0;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .admin-row:last-child {
+      border-bottom: none;
     }
 
     .toast {
@@ -296,9 +246,8 @@
       border-radius: 999px;
       font-size: 0.9rem;
       opacity: 0;
-      pointer-events: none;
       transition: opacity 0.25s;
-      z-index: 999;
+      pointer-events: none;
     }
 
     .toast.show {
@@ -307,159 +256,101 @@
   </style>
 </head>
 <body>
-
   <div class="container">
     <div class="header">
       <h1>🎄 Amigo Secreto 🎁</h1>
-      <p id="header-subtitle">Painel do Organizador</p>
+      <p>Entre, clique no seu nome e sorteie o seu amigo secreto</p>
     </div>
 
-    <!-- VISÃO DO ORGANIZADOR -->
-    <div class="content" id="organizer-view" style="display: none;">
-      <div class="alert-box">
-        <strong>Como funciona:</strong> O sorteio já foi gerado sem que ninguém tire a si mesmo. Envie o link individual de cada pessoa pelo WhatsApp. Se você clicar em <em>"Sortear Novamente"</em>, gere e envie os novos links para todos.
+    <div class="content">
+      <!-- Seleção por nome -->
+      <div id="selection-view">
+        <div class="info-banner">
+          <strong>Como participar:</strong> Clique apenas no <strong>seu nome</strong> para sortear e ver as dicas de presente. Depois de sortear, o resultado fica salvo neste aparelho.
+        </div>
+        <div class="names-grid" id="names-grid"></div>
       </div>
 
-      <div class="toolbar">
-        <span style="font-weight: 600; color: var(--text-dark);">11 Participantes</span>
-        <button class="btn btn-primary" onclick="rerollDraw()">🎲 Sortear Novamente</button>
-      </div>
-
-      <div class="participant-list" id="participant-list"></div>
-
-      <div class="footer-note">
-        Dica: Não abra os links dos outros participantes para não estragar a surpresa! 😉
-      </div>
-    </div>
-
-    <!-- VISÃO DO PARTICIPANTE -->
-    <div class="content" id="participant-view" style="display: none;">
-      <div class="reveal-box">
-        <h2 class="greeting">Olá, <span id="p-name">Participante</span>! 👋</h2>
-        <p class="instruction">
-          Seu amigo secreto já foi sorteado! Certifique-se de que ninguém está olhando para a tela do seu celular e clique no botão abaixo.
-        </p>
-
-        <button class="btn btn-reveal" id="reveal-btn" onclick="revealSecretFriend()">
-          ✨ Revelar meu Amigo Secreto
+      <!-- Etapa de sorteio/revelação do participante -->
+      <div class="draw-stage" id="draw-stage">
+        <button class="btn btn-secondary" onclick="backToNames()" style="margin-bottom: 16px;">
+          ⬅️ Trocar / Voltar aos nomes
         </button>
 
-        <div class="result-card" id="result-card">
-          <div class="result-label">Você tirou:</div>
-          <div class="result-name" id="target-name">---</div>
+        <h2 id="selected-greeting" style="font-size: 1.4rem; margin-bottom: 10px;">Olá!</h2>
+        <p id="stage-subtitle" style="color: var(--muted); margin-bottom: 18px;">
+          Clique no botão abaixo para sortear o seu amigo secreto.
+        </p>
 
+        <button class="btn btn-primary" id="draw-btn" onclick="startDrawForSelected()">
+          🎲 Sortear meu Amigo Secreto
+        </button>
+
+        <div class="spinner-box" id="spinner-box"></div>
+
+        <div class="result-card" id="result-card">
+          <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted);">
+            Você tirou:
+          </div>
+          <div class="result-name" id="result-name">---</div>
           <div class="gift-box">
-            <div class="gift-title">🎁 Dicas de presente:</div>
-            <div class="gift-text" id="target-gift">---</div>
+            <strong style="color: #991b1b; display: block; margin-bottom: 6px;">🎁 Dicas de presente:</strong>
+            <span id="result-gift">---</span>
           </div>
         </div>
-
-        <div class="footer-note">
-          Tire um print desta tela para não esquecer as dicas de presente! 📸
-        </div>
       </div>
+
+      <!-- Painel secreto do organizador -->
+      <div class="admin-panel" id="admin-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <strong>🔐 Painel do Organizador (Conferência)</strong>
+          <button class="btn btn-danger" style="padding: 8px 12px; font-size: 0.85rem;" onclick="resetAllDraws()">
+            🗑️ Resetar Sorteio Completo
+          </button>
+        </div>
+        <div id="admin-pairs"></div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span id="progress-text">0 de 11 sortearam</span>
+      <button class="link-btn" onclick="openAdmin()">Área do organizador</button>
     </div>
   </div>
 
-  <div class="toast" id="toast">Link copiado!</div>
+  <div class="toast" id="toast">Pronto!</div>
 
   <script>
+    const ADMIN_PIN = "1234"; // Altere aqui se quiser outra senha
+    const STORAGE_KEY = "amigo_secreto_self_draw_v1";
+
     const PARTICIPANTS = [
-      {
-        id: 0,
-        name: "Maria Carolina",
-        gift: "Necessaire e produto de beleza."
-      },
-      {
-        id: 1,
-        name: "Maria Clara",
-        gift: "Produto de beleza (exceto maquiagem, pois tem alergia)."
-      },
-      {
-        id: 2,
-        name: "Caio",
-        gift: "Chocolate."
-      },
-      {
-        id: 3,
-        name: "Elisangela",
-        gift: "Desodorante Lily (O Boticário), creme de mão."
-      },
-      {
-        id: 4,
-        name: "Vó Gera",
-        gift: "Vinho."
-      },
-      {
-        id: 5,
-        name: "Ana Laura",
-        gift: "Maquiagem infantil."
-      },
-      {
-        id: 6,
-        name: "Junior",
-        gift: "Camisa lisa (branca), shorts de jogar bola, livro (História de uma Alma), chocolate, caneca (para tomar um café)."
-      },
-      {
-        id: 7,
-        name: "Marco Antônio",
-        gift: "Desodorante (Malbec)."
-      },
-      {
-        id: 8,
-        name: "Bia 🌟",
-        gift: "Maquiagem (meu pó compacto acabou 🤭) / produtos de beleza / livros (vale-presente Amazon) / acessórios / creme de mão / necessaire estágio / rosa da Bela e a Fera (Shopee ou Amazon tem várias)."
-      },
-      {
-        id: 9,
-        name: "Luciana",
-        gift: "Perfume pra filha, livros pra filha, maquiagem pra filha, Alexa pra filha."
-      },
-      {
-        id: 10,
-        name: "Kalzinho",
-        gift: "Perfume/desodorante O Boticário: Portinari, Kazar..."
-      }
+      { id: 0, name: "Maria Carolina", gift: "Necessaire e produto de beleza." },
+      { id: 1, name: "Maria Clara", gift: "Produto de beleza (exceto maquiagem, pois tem alergia)." },
+      { id: 2, name: "Caio", gift: "Chocolate." },
+      { id: 3, name: "Elisangela", gift: "Desodorante Lily (O Boticário), creme de mão." },
+      { id: 4, name: "Vó Gera", gift: "Vinho." },
+      { id: 5, name: "Ana Laura", gift: "Maquiagem infantil." },
+      { id: 6, name: "Junior", gift: "Camisa lisa (branca), shorts de jogar bola, livro (História de uma Alma), chocolate, caneca (para tomar um café)." },
+      { id: 7, name: "Marco Antônio", gift: "Desodorante (Malbec)." },
+      { id: 8, name: "Bia 🌟", gift: "Maquiagem (meu pó compacto acabou 🤭) / produtos de beleza / livros (vale-presente Amazon) / acessórios / creme de mão / necessaire estágio / rosa da Bela e a Fera (Shopee ou Amazon tem várias)." },
+      { id: 9, name: "Luciana", gift: "Perfume pra filha, livros pra filha, maquiagem pra filha, Alexa pra filha." },
+      { id: 10, name: "Kalzinho", gift: "Perfume/desodorante O Boticário: Portinari, Kazar..." }
     ];
 
-    const SECRET_SALT = "AMIGO_SECRETO_2026_FAMILIA_V2";
-    const STORAGE_KEY = "amigo_secreto_draw_v2";
+    // Regras fixas solicitadas:
+    // Ana Laura (5) -> Maria Carolina (0)
+    // Caio (2) -> Vó Gera (4)
+    const FIXED_PAIRS = { 5: 0, 2: 4 };
 
-    // Pares fixos:
-    // id 5 (Ana Laura) -> id 0 (Maria Carolina)
-    // id 2 (Caio) -> id 4 (Vó Gera)
-    const FIXED_PAIRS = {
-      5: 0,
-      2: 4
+    let drawState = {
+      assignments: [], // assignments[giverId] = receiverId
+      drawnBy: {}      // drawnBy[giverId] = true quando a pessoa já sorteou
     };
 
-    // Codifica os dados do link em Base64 URL-safe com suporte a UTF-8 (emojis/acentos)
-    function encodePayload(obj) {
-      const jsonStr = JSON.stringify(obj);
-      const utf8Bytes = new TextEncoder().encode(jsonStr);
-      let binary = "";
-      utf8Bytes.forEach((b) => (binary += String.fromCharCode(b)));
-      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    }
+    let selectedGiverId = null;
 
-    function decodePayload(encoded) {
-      try {
-        let base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
-        while (base64.length % 4) base64 += "=";
-        const binary = atob(base64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        const jsonStr = new TextDecoder().decode(bytes);
-        return JSON.parse(jsonStr);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    // Gera o sorteio respeitando os pares definidos e garantindo que ninguém tire a si mesmo
-    function generateDraw(n) {
+    function generateValidAssignments(n) {
       const fixedGivers = Object.keys(FIXED_PAIRS).map(Number);
       const fixedReceivers = new Set(Object.values(FIXED_PAIRS));
 
@@ -473,7 +364,6 @@
 
       let valid = false;
       let shuffled = [];
-
       while (!valid) {
         shuffled = [...remainingReceivers];
         for (let i = shuffled.length - 1; i > 0; i--) {
@@ -490,11 +380,10 @@
       remainingGivers.forEach((giverIdx, k) => {
         result[giverIdx] = shuffled[k];
       });
-
       return result;
     }
 
-    function isValidDraw(arr, n) {
+    function isValidAssignments(arr, n) {
       if (!Array.isArray(arr) || arr.length !== n) return false;
       for (const [g, r] of Object.entries(FIXED_PAIRS)) {
         if (arr[Number(g)] !== r) return false;
@@ -504,133 +393,157 @@
       return arr.every((val, idx) => val !== idx && val >= 0 && val < n);
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2500);
-    }
-
-    function getBaseUrl() {
-      return window.location.origin + window.location.pathname;
-    }
-
-    let currentAssignments = [];
-
-    function renderOrganizer() {
-      document.getElementById("organizer-view").style.display = "block";
-      document.getElementById("header-subtitle").textContent = "Painel do Organizador • Links Individuais";
-
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (isValidDraw(parsed, PARTICIPANTS.length)) {
-            currentAssignments = parsed;
+    function loadDrawState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && isValidAssignments(parsed.assignments, PARTICIPANTS.length)) {
+            drawState = {
+              assignments: parsed.assignments,
+              drawnBy: parsed.drawnBy || {}
+            };
+            return;
           }
-        } catch (e) {}
-      }
+        }
+      } catch (e) {}
 
-      if (!isValidDraw(currentAssignments, PARTICIPANTS.length)) {
-        currentAssignments = generateDraw(PARTICIPANTS.length);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentAssignments));
-      }
+      drawState = {
+        assignments: generateValidAssignments(PARTICIPANTS.length),
+        drawnBy: {}
+      };
+      saveDrawState();
+    }
 
-      const listEl = document.getElementById("participant-list");
-      listEl.innerHTML = "";
+    function saveDrawState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(drawState));
+    }
 
-      const baseUrl = getBaseUrl();
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
 
-      PARTICIPANTS.forEach((giver, idx) => {
-        const receiverId = currentAssignments[idx];
-        const token = encodePayload({ g: giver.id, r: receiverId, s: SECRET_SALT });
-        const personalLink = `${baseUrl}?p=${token}`;
+    function renderNamesGrid() {
+      const grid = document.getElementById("names-grid");
+      grid.innerHTML = "";
 
-        const whatsappText = encodeURIComponent(
-          `Olá, *${giver.name}*! 🎄🎁\n\nAqui está o seu link exclusivo para descobrir quem você tirou no nosso *Amigo Secreto* (e ver as dicas de presente):\n\n👉 ${personalLink}\n\n_Não compartilhe este link com ninguém!_`
-        );
-        const whatsappUrl = `https://api.whatsapp.com/send?text=${whatsappText}`;
+      let count = 0;
+      PARTICIPANTS.forEach((p) => {
+        const alreadyDrawn = Boolean(drawState.drawnBy[p.id]);
+        if (alreadyDrawn) count++;
 
-        const card = document.createElement("div");
-        card.className = "participant-card";
-        card.innerHTML = `
-          <div class="participant-info">
-            <div class="participant-name">${giver.name}</div>
-            <div class="participant-status">✓ Link exclusivo pronto</div>
-          </div>
-          <div class="participant-actions">
-            <a class="btn btn-whatsapp" href="${whatsappUrl}" target="_blank" rel="noopener">
-              💬 WhatsApp
-            </a>
-            <button class="btn btn-copy" onclick="copyLink('${personalLink}', '${giver.name.replace(/'/g, "\\'")}')">
-              🔗 Copiar Link
-            </button>
-          </div>
+        const btn = document.createElement("button");
+        btn.className = `name-btn ${alreadyDrawn ? "done" : ""}`;
+        btn.innerHTML = `
+          <span>${p.name}</span>
+          <span class="badge">${alreadyDrawn ? "✓ Já sorteou" : "Clique para sortear"}</span>
         `;
-        listEl.appendChild(card);
+        btn.onclick = () => selectParticipant(p.id);
+        grid.appendChild(btn);
       });
+
+      document.getElementById("progress-text").textContent = `${count} de ${PARTICIPANTS.length} sortearam`;
     }
 
-    function rerollDraw() {
-      if (!confirm("Deseja fazer um novo sorteio? Os links anteriores ficarão desatualizados em relação ao novo sorteio.")) {
-        return;
-      }
-      currentAssignments = generateDraw(PARTICIPANTS.length);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(currentAssignments));
-      renderOrganizer();
-      showToast("Novo sorteio realizado com sucesso! 🎲");
-    }
+    function selectParticipant(id) {
+      selectedGiverId = id;
+      const giver = PARTICIPANTS[id];
+      const alreadyDrawn = Boolean(drawState.drawnBy[id]);
 
-    function copyLink(link, name) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).then(() => {
-          showToast(`Link de ${name} copiado!`);
-        });
+      document.getElementById("selection-view").style.display = "none";
+      document.getElementById("draw-stage").style.display = "block";
+      document.getElementById("selected-greeting").textContent = `Olá, ${giver.name}! 👋`;
+      document.getElementById("spinner-box").textContent = "";
+
+      if (alreadyDrawn) {
+        document.getElementById("draw-btn").style.display = "none";
+        document.getElementById("stage-subtitle").textContent = "Você já realizou o seu sorteio neste aparelho:";
+        showReceiverCard(drawState.assignments[id]);
       } else {
-        const tempInput = document.createElement("input");
-        tempInput.value = link;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand("copy");
-        document.body.removeChild(tempInput);
-        showToast(`Link de ${name} copiado!`);
+        document.getElementById("draw-btn").style.display = "inline-flex";
+        document.getElementById("stage-subtitle").textContent = "Certifique-se de que ninguém está olhando e clique para sortear.";
+        document.getElementById("result-card").style.display = "none";
       }
     }
 
-    function renderParticipant(payload) {
-      const giver = PARTICIPANTS.find((p) => p.id === payload.g);
-      const receiver = PARTICIPANTS.find((p) => p.id === payload.r);
+    function startDrawForSelected() {
+      if (selectedGiverId === null) return;
+      const drawBtn = document.getElementById("draw-btn");
+      const spinner = document.getElementById("spinner-box");
+      drawBtn.disabled = true;
 
-      if (!giver || !receiver) {
-        renderOrganizer();
-        return;
-      }
+      let ticks = 0;
+      const interval = setInterval(() => {
+        const randomPerson = PARTICIPANTS[Math.floor(Math.random() * PARTICIPANTS.length)];
+        spinner.textContent = `🎁 ${randomPerson.name}...`;
+        ticks++;
+        if (ticks >= 12) {
+          clearInterval(interval);
+          spinner.textContent = "";
+          drawBtn.style.display = "none";
+          drawBtn.disabled = false;
 
-      document.getElementById("participant-view").style.display = "block";
-      document.getElementById("header-subtitle").textContent = "Revelação Individual";
-      document.getElementById("p-name").textContent = giver.name;
-      document.getElementById("target-name").textContent = receiver.name;
-      document.getElementById("target-gift").textContent = receiver.gift;
+          drawState.drawnBy[selectedGiverId] = true;
+          saveDrawState();
+          renderNamesGrid();
+          showReceiverCard(drawState.assignments[selectedGiverId]);
+        }
+      }, 95);
     }
 
-    function revealSecretFriend() {
-      document.getElementById("reveal-btn").style.display = "none";
+    function showReceiverCard(receiverId) {
+      const receiver = PARTICIPANTS[receiverId];
+      document.getElementById("result-name").textContent = receiver.name;
+      document.getElementById("result-gift").textContent = receiver.gift;
       document.getElementById("result-card").style.display = "block";
     }
 
-    // Inicialização
-    (function init() {
-      const params = new URLSearchParams(window.location.search);
-      const token = params.get("p");
-      if (token) {
-        const decoded = decodePayload(token);
-        if (decoded && decoded.s === SECRET_SALT) {
-          renderParticipant(decoded);
-          return;
-        }
+    function backToNames() {
+      selectedGiverId = null;
+      document.getElementById("draw-stage").style.display = "none";
+      document.getElementById("selection-view").style.display = "block";
+    }
+
+    function openAdmin() {
+      const pin = prompt("Digite a senha do organizador:");
+      if (pin !== ADMIN_PIN) {
+        showToast("Senha incorreta!");
+        return;
       }
-      renderOrganizer();
-    })();
+      const panel = document.getElementById("admin-panel");
+      const pairsDiv = document.getElementById("admin-pairs");
+      pairsDiv.innerHTML = "";
+
+      PARTICIPANTS.forEach((giver) => {
+        const receiver = PARTICIPANTS[drawState.assignments[giver.id]];
+        const status = drawState.drawnBy[giver.id] ? "✓ Sorteou" : "⏳ Pendente";
+        const row = document.createElement("div");
+        row.className = "admin-row";
+        row.innerHTML = `<span><strong>${giver.name}</strong> → ${receiver.name}</span><span>${status}</span>`;
+        pairsDiv.appendChild(row);
+      });
+
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    }
+
+    function resetAllDraws() {
+      if (!confirm("Resetar todo o sorteio e gerar novas combinações (mantendo as regras fixas)?")) return;
+      drawState = {
+        assignments: generateValidAssignments(PARTICIPANTS.length),
+        drawnBy: {}
+      };
+      saveDrawState();
+      renderNamesGrid();
+      document.getElementById("admin-panel").style.display = "none";
+      backToNames();
+      showToast("Sorteio resetado!");
+    }
+
+    loadDrawState();
+    renderNamesGrid();
   </script>
 </body>
 </html>
