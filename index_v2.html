@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Secreto Online 🎄🎁</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #3b1725 100%);
+      --card-bg: #ffffff;
+      --primary: #dc2626;
+      --primary-hover: #b91c1c;
+      --secondary: #0d9488;
+      --secondary-hover: #0f766e;
+      --text-dark: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --surface: #f9fafb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 14px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      animation: fadeIn 0.35s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 1.85rem;
+      margin-bottom: 6px;
+      letter-spacing: -0.4px;
+    }
+
+    .header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      background: #f3f4f6;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-tab {
+      flex: 1;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .step-tab.active {
+      color: var(--primary);
+      background: #fff;
+      border-bottom-color: var(--primary);
+    }
+
+    .step-tab.done {
+      color: var(--secondary);
+    }
+
+    .content {
+      padding: 26px 24px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: var(--text-dark);
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      color: var(--text-dark);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text-dark);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-whatsapp {
+      background: #25d366;
+      color: #fff;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+    }
+
+    .btn-whatsapp:hover {
+      background: #1ebe5d;
+    }
+
+    .btn-copy {
+      background: #f3f4f6;
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      font-size: 0.85rem;
+    }
+
+    .btn-copy:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: #dc2626;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #fee2e2;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .badge-counter {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .add-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .add-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 640px) {
+      .add-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bulk-toggle {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--secondary);
+      cursor: pointer;
+      display: inline-block;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .bulk-area {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .participant-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 22px;
+    }
+
+    .p-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .p-row-info {
+      flex: 1;
+    }
+
+    .p-row-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-dark);
+    }
+
+    .p-row-gift {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .nav-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Step 3 - Results */
+    .alert-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .result-card-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Participant Reveal View */
+    .reveal-box {
+      text-align: center;
+      padding: 14px 0;
+    }
+
+    .event-pill {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .greeting {
+      font-size: 1.45rem;
+      margin-bottom: 10px;
+      color: var(--text-dark);
+    }
+
+    .instruction {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 26px;
+      line-height: 1.5;
+    }
+
+    .btn-reveal {
+      background: linear-gradient(135deg, #dc2626, #f97316);
+      color: #fff;
+      font-size: 1.15rem;
+      padding: 16px 28px;
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.35);
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .btn-reveal:hover {
+      filter: brightness(1.06);
+    }
+
+    .revealed-box {
+      display: none;
+      margin-top: 24px;
+      background: #fff8f6;
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 24px 20px;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .result-label {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .result-name {
+      font-size: 2.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .gift-box {
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .gift-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #991b1b;
+      margin-bottom: 6px;
+    }
+
+    .gift-text {
+      font-size: 0.98rem;
+      color: var(--text-dark);
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1 id="main-title">🎄 Amigo Secreto 🎁</h1>
+      <p id="main-subtitle">Crie seu evento, cadastre até 80 participantes e envie os links!</p>
+    </div>
+
+    <!-- BARRA DE ETAPAS (MODO ORGANIZADOR) -->
+    <div class="stepper" id="stepper" style="display: none;">
+      <div class="step-tab active" id="tab-1">1. Evento</div>
+      <div class="step-tab" id="tab-2">2. Participantes</div>
+      <div class="step-tab" id="tab-3">3. Links do Sorteio</div>
+    </div>
+
+    <!-- ETAPA 1: NOME DO EVENTO -->
+    <div class="content" id="step-1" style="display: none;">
+      <div class="form-group">
+        <label for="event-name-input">Qual o nome do seu Amigo Secreto?</label>
+        <input
+          type="text"
+          id="event-name-input"
+          placeholder="Ex: Amigo Secreto da Família 2026, Firma, Galera..."
+          maxlength="60"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="event-note-input">Valor sugerido ou observação (opcional)</label>
+        <input
+          type="text"
+          id="event-note-input"
+          placeholder="Ex: Presente de R$ 50 a R$ 80 • Entrega dia 24/12"
+          maxlength="90"
+        />
+      </div>
+
+      <button class="btn btn-primary btn-full" onclick="goToStep2()">
+        Continuar para Participantes ➡️
+      </button>
+    </div>
+
+    <!-- ETAPA 2: CADASTRO DE PARTICIPANTES (ATÉ 80) -->
+    <div class="content" id="step-2" style="display: none;">
+      <div class="add-box">
+        <div class="add-grid">
+          <div>
+            <label for="p-name-input">Nome *</label>
+            <input type="text" id="p-name-input" placeholder="Ex: Maria Clara" maxlength="45" />
+          </div>
+          <div>
+            <label for="p-gift-input">Sugestão de presente</label>
+            <input type="text" id="p-gift-input" placeholder="Ex: Perfume, chocolate, livro..." maxlength="220" />
+          </div>
+          <div>
+            <button class="btn btn-secondary" onclick="addSingleParticipant()">+ Adicionar</button>
+          </div>
+        </div>
+
+        <span class="bulk-toggle" onclick="toggleBulkBox()">
+          📋 Colar vários participantes de uma vez (lista)
+        </span>
+
+        <div class="bulk-area" id="bulk-area">
+          <label for="bulk-textarea" style="font-size: 0.85rem;">
+            Cole um participante por linha no formato: <strong>Nome: Sugestão de presente</strong>
+          </label>
+          <textarea
+            id="bulk-textarea"
+            rows="5"
+            placeholder="João: Camisa polo G, chocolate&#10;Ana: Creme hidratante, livro de romance&#10;Pedro: Vinho tinto"
+          ></textarea>
+          <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+            <button class="btn btn-outline" onclick="importBulkParticipants()">Importar Lista</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="list-header">
+        <div>
+          <span class="badge-counter" id="count-badge">0 / 80 participantes</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-outline" style="padding: 6px 10px; font-size: 0.82rem;" onclick="loadExampleGroup()">
+            📥 Carregar Lista Exemplo
+          </button>
+          <button class="btn btn-danger-ghost" onclick="clearAllParticipants()">
+            🗑️ Limpar Tudo
+          </button>
+        </div>
+      </div>
+
+      <div class="participant-items" id="participant-items"></div>
+
+      <div class="nav-actions">
+        <button class="btn btn-outline" onclick="goToStep1()">⬅️ Voltar</button>
+        <button class="btn btn-primary" onclick="runDrawAndGoStep3()">
+          🎲 Sortear e Gerar Links ➡️
+        </button>
+      </div>
+    </div>
+
+    <!-- ETAPA 3: LINKS INDIVIDUAIS GERADOS -->
+    <div class="content" id="step-3" style="display: none;">
+      <div class="alert-box">
+        <strong>Sorteio realizado com sucesso!</strong> Ninguém tirou a si mesmo. Envie o link individual de cada participante pelo WhatsApp ou copie o endereço.
+      </div>
+
+      <div class="list-header">
+        <span class="badge-counter" id="final-count-badge">0 links prontos</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline" style="padding: 8px 12px; font-size: 0.85rem;" onclick="copyAllLinks()">
+            📋 Copiar Todos os Links
+          </button>
+          <button class="btn btn-primary" style="padding: 8px 12px; font-size: 0.85rem;" onclick="rerollDraw()">
+            🎲 Sortear Novamente
+          </button>
+        </div>
+      </div>
+
+      <div class="participant-items" id="results-list" style="max-height: 480px;"></div>
+
+      <div class="nav-actions">
+        <button class="btn btn-outline" onclick="goToStep2()">⬅️ Editar Participantes</button>
+      </div>
+
+      <div class="footer-note">
+        Dica: Não abra os links das outras pessoas para não estragar a surpresa! 😉
+      </div>
+    </div>
+
+    <!-- TELA DO PARTICIPANTE (QUANDO ABRE O LINK EXCLUSIVO) -->
+    <div class="content" id="reveal-view" style="display: none;">
+      <div class="reveal-box">
+        <div class="event-pill" id="rev-event-name">Amigo Secreto</div>
+        <h2 class="greeting">Olá, <span id="rev-giver-name">Participante</span>! 👋</h2>
+        <p class="instruction">
+          Seu amigo secreto já foi sorteado! Confira se ninguém está olhando para sua tela e clique no botão abaixo para revelar.
+        </p>
+
+        <button class="btn btn-reveal" id="reveal-btn" onclick="revealFriend()">
+          ✨ Revelar meu Amigo Secreto
+        </button>
+
+        <div class="revealed-box" id="revealed-box">
+          <div class="result-label">Você tirou:</div>
+          <div class="result-name" id="rev-target-name">---</div>
+
+          <div class="gift-box">
+            <div class="gift-title">🎁 Dicas de presente:</div>
+            <div class="gift-text" id="rev-target-gift">---</div>
+          </div>
+
+          <div id="rev-event-note" style="margin-top: 14px; font-size: 0.86rem; color: #6b7280;"></div>
+        </div>
+
+        <div class="footer-note">
+          Tire um print desta tela para guardar as sugestões de presente! 📸
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script>
+    const MAX_PARTICIPANTS = 80;
+    const STORAGE_KEY = "amigo_secreto_builder_v2";
+
+    let state = {
+      eventName: "",
+      eventNote: "",
+      participants: [], // [{ name, gift }]
+      assignments: []   // índice do amigo sorteado para cada participante
+    };
+
+    // Compressão UTF-8 -> Base64 URL-safe
+    function encodePayload(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+      let binary = "";
+      utf8Bytes.forEach((b) => (binary += String.fromCharCode(b)));
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(encoded) {
+      try {
+        let base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4) base64 += "=";
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state = {
+              eventName: parsed.eventName || "",
+              eventNote: parsed.eventNote || "",
+              participants: Array.isArray(parsed.participants) ? parsed.participants : [],
+              assignments: Array.isArray(parsed.assignments) ? parsed.assignments : []
+            };
+          }
+        }
+      } catch (e) {}
+    }
+
+    function setActiveStep(stepNum) {
+      document.getElementById("stepper").style.display = "flex";
+      document.getElementById("step-1").style.display = stepNum === 1 ? "block" : "none";
+      document.getElementById("step-2").style.display = stepNum === 2 ? "block" : "none";
+      document.getElementById("step-3").style.display = stepNum === 3 ? "block" : "none";
+      document.getElementById("reveal-view").style.display = "none";
+
+      [1, 2, 3].forEach((n) => {
+        const tab = document.getElementById(`tab-${n}`);
+        tab.classList.remove("active", "done");
+        if (n === stepNum) tab.classList.add("active");
+        else if (n < stepNum) tab.classList.add("done");
+      });
+
+      if (state.eventName) {
+        document.getElementById("main-title").textContent = `🎄 ${state.eventName} 🎁`;
+      } else {
+        document.getElementById("main-title").textContent = "🎄 Amigo Secreto 🎁";
+      }
+    }
+
+    // Etapa 1 -> Etapa 2
+    function goToStep1() {
+      document.getElementById("event-name-input").value = state.eventName;
+      document.getElementById("event-note-input").value = state.eventNote;
+      setActiveStep(1);
+    }
+
+    function goToStep2() {
+      const nameVal = document.getElementById("event-name-input").value.trim();
+      const noteVal = document.getElementById("event-note-input").value.trim();
+
+      if (!nameVal && !state.eventName) {
+        showToast("Digite um nome para o evento!");
+        document.getElementById("event-name-input").focus();
+        return;
+      }
+
+      if (nameVal) state.eventName = nameVal;
+      state.eventNote = noteVal;
+      saveState();
+
+      renderParticipantList();
+      setActiveStep(2);
+    }
+
+    // Cadastro de Participantes
+    function addSingleParticipant() {
+      if (state.participants.length >= MAX_PARTICIPANTS) {
+        showToast(`Limite máximo de ${MAX_PARTICIPANTS} participantes atingido!`);
+        return;
+      }
+
+      const nameEl = document.getElementById("p-name-input");
+      const giftEl = document.getElementById("p-gift-input");
+      const name = nameEl.value.trim();
+      const gift = giftEl.value.trim() || "Sem sugestão cadastrada (surpresa!).";
+
+      if (!name) {
+        showToast("Informe o nome do participante.");
+        nameEl.focus();
+        return;
+      }
+
+      state.participants.push({ name, gift });
+      state.assignments = [];
+      saveState();
+
+      nameEl.value = "";
+      giftEl.value = "";
+      nameEl.focus();
+      renderParticipantList();
+    }
+
+    function toggleBulkBox() {
+      const box = document.getElementById("bulk-area");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function importBulkParticipants() {
+      const raw = document.getElementById("bulk-textarea").value.trim();
+      if (!raw) {
+        showToast("Cole pelo menos uma linha com nome.");
+        return;
+      }
+
+      const lines = raw.split(/?
+/).map((l) => l.trim()).filter(Boolean);
+      let added = 0;
+
+      for (const line of lines) {
+        if (state.participants.length >= MAX_PARTICIPANTS) break;
+        const sepIdx = line.search(/[:\-–]/);
+        let name = "";
+        let gift = "";
+
+        if (sepIdx > 0) {
+          name = line.slice(0, sepIdx).trim();
+          gift = line.slice(sepIdx + 1).trim();
+        } else {
+          name = line.trim();
+        }
+
+        if (name) {
+          state.participants.push({
+            name: name.slice(0, 45),
+            gift: (gift || "Sem sugestão cadastrada (surpresa!).").slice(0, 220)
+          });
+          added++;
+        }
+      }
+
+      state.assignments = [];
+      saveState();
+      document.getElementById("bulk-textarea").value = "";
+      document.getElementById("bulk-area").style.display = "none";
+      renderParticipantList();
+      showToast(`${added} participante(s) adicionado(s)!`);
+    }
+
+    function removeParticipant(index) {
+      state.participants.splice(index, 1);
+      state.assignments = [];
+      saveState();
+      renderParticipantList();
+    }
+
+    function clearAllParticipants() {
+      if (state.participants.length === 0) return;
+      if (!confirm("Remover todos os participantes da lista?")) return;
+      state.participants = [];
+      state.assignments = [];
+      saveState();
+      renderParticipantList();
+    }
+
+    function loadExampleGroup() {
+      const sample = [
+        { name: "Maria Carolina", gift: "Necessaire e produto de beleza" },
+        { name: "Maria Clara", gift: "Produto de beleza (exceto maquiagem pois tem alergia)" },
+        { name: "Caio", gift: "Chocolate" },
+        { name: "Elisangela", gift: "Desodorante Lily Boticário, creme de mão" },
+        { name: "Vó Gera", gift: "Vinho" },
+        { name: "Laura", gift: "Maquiagem infantil" },
+        { name: "Junior", gift: "Camisa lisa (branca), shorts de jogar bola, livro (História de uma Alma), chocolate, caneca" },
+        { name: "Marco Antônio", gift: "Desodorante (Malbec)" },
+        { name: "Bia 🌟", gift: "Maquiagem (pó compacto), produtos de beleza, vale-presente Amazon, creme de mão, necessaire, rosa da Bela e a Fera" },
+        { name: "Luciana", gift: "Perfume pra filha, livros pra filha, maquiagem pra filha, Alexa pra filha" },
+        { name: "Kalzinho", gift: "Perfume/desodorante Boticário: Portinari, Kazar" }
+      ];
+      state.participants = sample;
+      state.assignments = [];
+      saveState();
+      renderParticipantList();
+      showToast("Lista exemplo carregada!");
+    }
+
+    function renderParticipantList() {
+      const container = document.getElementById("participant-items");
+      const badge = document.getElementById("count-badge");
+      badge.textContent = `${state.participants.length} / ${MAX_PARTICIPANTS} participantes`;
+
+      if (state.participants.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding: 24px; color: #6b7280; font-size: 0.92rem;">Nenhum participante adicionado ainda. Cadastre pelo menos 3 pessoas para sortear.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      state.participants.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "p-row";
+        row.innerHTML = `
+          <div class="p-row-info">
+            <div class="p-row-name">${idx + 1}. ${escapeHtml(p.name)}</div>
+            <div class="p-row-gift">🎁 ${escapeHtml(p.gift)}</div>
+          </div>
+          <button class="btn btn-danger-ghost" title="Remover" onclick="removeParticipant(${idx})">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // Algoritmo de desarranjo (permutação sem pontos fixos)
+    function generateDerangement(n) {
+      const arr = Array.from({ length: n }, (_, i) => i);
+      let valid = false;
+      while (!valid) {
+        for (let i = n - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        valid = arr.every((val, idx) => val !== idx);
+      }
+      return arr;
+    }
+
+    function runDrawAndGoStep3() {
+      if (state.participants.length < 3) {
+        showToast("Adicione pelo menos 3 participantes para sortear!");
+        return;
+      }
+
+      if (state.assignments.length !== state.participants.length) {
+        state.assignments = generateDerangement(state.participants.length);
+        saveState();
+      }
+
+      renderResultsStep3();
+      setActiveStep(3);
+    }
+
+    function rerollDraw() {
+      if (!confirm("Deseja refazer o sorteio? Todos os links anteriores precisarão ser reenviados.")) {
+        return;
+      }
+      state.assignments = generateDerangement(state.participants.length);
+      saveState();
+      renderResultsStep3();
+      showToast("Novo sorteio gerado! 🎲");
+    }
+
+    function getBaseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function buildPersonalLink(giverIdx) {
+      const receiverIdx = state.assignments[giverIdx];
+      const giver = state.participants[giverIdx];
+      const receiver = state.participants[receiverIdx];
+
+      const payload = {
+        e: state.eventName,
+        n: state.eventNote,
+        g: giver.name,
+        r: receiver.name,
+        p: receiver.gift
+      };
+
+      const token = encodePayload(payload);
+      return `${getBaseUrl()}?s=${token}`;
+    }
+
+    function renderResultsStep3() {
+      const listEl = document.getElementById("results-list");
+      const badge = document.getElementById("final-count-badge");
+      badge.textContent = `${state.participants.length} links prontos`;
+      listEl.innerHTML = "";
+
+      state.participants.forEach((giver, idx) => {
+        const link = buildPersonalLink(idx);
+        const msg = encodeURIComponent(
+          `Olá, *${giver.name}*! 🎄🎁
+
+Você está participando do *${state.eventName}*!
+Clique no seu link exclusivo para descobrir quem você tirou e ver as sugestões de presente:
+
+👉 ${link}
+
+_Não compartilhe este link com ninguém!_`
+        );
+        const waUrl = `https://api.whatsapp.com/send?text=${msg}`;
+
+        const card = document.createElement("div");
+        card.className = "result-card-row";
+        card.innerHTML = `
+          <div>
+            <div class="p-row-name">${idx + 1}. ${escapeHtml(giver.name)}</div>
+            <div style="font-size: 0.8rem; color: #0d9488; font-weight: 600;">✓ Link individual gerado</div>
+          </div>
+          <div class="result-actions">
+            <a class="btn btn-whatsapp" href="${waUrl}" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <button class="btn btn-copy" onclick="copyText('${link}', 'Link de ${giver.name.replace(/'/g, "\'")} copiado!')">🔗 Copiar Link</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function copyAllLinks() {
+      const lines = state.participants.map((giver, idx) => {
+        return `${giver.name}: ${buildPersonalLink(idx)}`;
+      });
+      const fullText = `🎄 *${state.eventName}* - Links Individuais 🎁
+
+` + lines.join("
+
+");
+      copyText(fullText, "Lista completa com todos os links copiada!");
+    }
+
+    function copyText(text, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg));
+      } else {
+        const inp = document.createElement("textarea");
+        inp.value = text;
+        document.body.appendChild(inp);
+        inp.select();
+        document.execCommand("copy");
+        document.body.removeChild(inp);
+        showToast(toastMsg);
+      }
+    }
+
+    // Tela de Revelação Individual
+    function renderRevealView(data) {
+      document.getElementById("stepper").style.display = "none";
+      document.getElementById("step-1").style.display = "none";
+      document.getElementById("step-2").style.display = "none";
+      document.getElementById("step-3").style.display = "none";
+      document.getElementById("reveal-view").style.display = "block";
+
+      const eventTitle = data.e || "Amigo Secreto";
+      document.getElementById("main-title").textContent = `🎄 ${eventTitle} 🎁`;
+      document.getElementById("main-subtitle").textContent = "Revelação Individual";
+      document.getElementById("rev-event-name").textContent = eventTitle;
+      document.getElementById("rev-giver-name").textContent = data.g || "Participante";
+      document.getElementById("rev-target-name").textContent = data.r || "---";
+      document.getElementById("rev-target-gift").textContent = data.p || "Sem sugestão cadastrada.";
+
+      if (data.n) {
+        document.getElementById("rev-event-note").textContent = `📌 Info do evento: ${data.n}`;
+      }
+    }
+
+    function revealFriend() {
+      document.getElementById("reveal-btn").style.display = "none";
+      document.getElementById("revealed-box").style.display = "block";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Enter para adicionar rápido
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && document.getElementById("step-2").style.display === "block") {
+        if (document.activeElement.id === "p-name-input" || document.activeElement.id === "p-gift-input") {
+          e.preventDefault();
+          addSingleParticipant();
+        }
+      }
+    });
+
+    // Inicialização
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get("s");
+      if (token) {
+        const decoded = decodePayload(token);
+        if (decoded && decoded.g && decoded.r) {
+          renderRevealView(decoded);
+          return;
+        }
+      }
+
+      loadState();
+      if (state.eventName) {
+        document.getElementById("event-name-input").value = state.eventName;
+        document.getElementById("event-note-input").value = state.eventNote;
+      }
+      setActiveStep(1);
+    })();
+  </script>
+</body>
+</html>
