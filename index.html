@@ -176,9 +176,12 @@
       deviceLocks: {}
     };
     let selectedGiverId = null;
+    let isSyncing = false;
+    let isDrawing = false;
 
     function getDeviceId() {
-      let id = localStorage.getItem(DEVICE_ID_KEY);
+      let id = "";
+      try { id = localStorage.getItem(DEVICE_ID_KEY) || ""; } catch (e) {}
       if (!id) {
         id = "dev_" + Math.random().toString(36).substring(2, 12) + "_" + Date.now().toString(36);
         try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
@@ -188,16 +191,17 @@
 
     function getLockedParticipantId() {
       const deviceId = getDeviceId();
-
       const locks = drawState.deviceLocks || {};
+      const history = drawState.history || {};
+
       if (locks[deviceId] && typeof locks[deviceId].giverId === "number") {
         const gid = locks[deviceId].giverId;
-        if (drawState.history?.[gid]) return gid;
+        if (history[gid]) return gid;
       }
 
       for (const p of PARTICIPANTS) {
-        const rec = drawState.history?.[p.id];
-        if (rec && rec.deviceId === deviceId) {
+        const rec = history[p.id];
+        if (rec && rec.deviceId && rec.deviceId === deviceId) {
           try { localStorage.setItem(DEVICE_LOCK_KEY, String(p.id)); } catch (e) {}
           return p.id;
         }
@@ -207,7 +211,7 @@
         const raw = localStorage.getItem(DEVICE_LOCK_KEY);
         if (raw !== null && raw !== "") {
           const num = Number(raw);
-          if (!Number.isNaN(num) && PARTICIPANTS[num] && drawState.history?.[num]) return num;
+          if (!Number.isNaN(num) && PARTICIPANTS[num] && history[num]) return num;
         }
       } catch (e) {}
 
@@ -227,7 +231,7 @@
     function generateValidAssignments(n, lockedPairs = {}) {
       const combinedFixed = { ...FIXED_PAIRS, ...lockedPairs };
       const fixedGivers = Object.keys(combinedFixed).map(Number);
-      const fixedReceivers = new Set(Object.values(combinedFixed));
+      const fixedReceivers = new Set(Object.values(combinedFixed).map(Number));
       const remainingGivers = [];
       const remainingReceivers = [];
 
@@ -239,7 +243,7 @@
       let valid = false;
       let shuffled = [];
       let attempts = 0;
-      while (!valid && attempts < 2000) {
+      while (!valid && attempts < 3000) {
         attempts++;
         shuffled = [...remainingReceivers];
         for (let i = shuffled.length - 1; i > 0; i--) {
@@ -259,9 +263,20 @@
 
     function isValidAssignments(arr, n) {
       if (!Array.isArray(arr) || arr.length !== n) return false;
-      for (const [g, r] of Object.entries(FIXED_PAIRS)) if (arr[Number(g)] !== r) return false;
-      const seen = new Set(arr);
-      return seen.size === n && arr.every((val, idx) => val !== idx && val >= 0 && val < n);
+      for (const [g, r] of Object.entries(FIXED_PAIRS)) {
+        if (Number(arr[Number(g)]) !== Number(r)) return false;
+      }
+      const seen = new Set(arr.map(Number));
+      return seen.size === n && arr.every((val, idx) => Number(val) !== idx && Number(val) >= 0 && Number(val) < n);
+    }
+
+    function normalizeMap(obj) {
+      if (!obj || typeof obj !== "object") return {};
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (v !== null && v !== undefined) out[k] = v;
+      }
+      return out;
     }
 
     function loadLocalState() {
@@ -271,16 +286,16 @@
           const parsed = JSON.parse(raw);
           if (parsed && isValidAssignments(parsed.assignments, PARTICIPANTS.length)) {
             drawState = {
-              assignments: parsed.assignments,
-              history: parsed.history || {},
-              deviceLocks: parsed.deviceLocks || {}
+              assignments: parsed.assignments.map(Number),
+              history: normalizeMap(parsed.history),
+              deviceLocks: normalizeMap(parsed.deviceLocks)
             };
             return;
           }
         }
       } catch (e) {}
       drawState = {
-        assignments: generateValidAssignments(PARTICIPANTS.length),
+        assignments: generateValidAssignments(PARTICIPANTS.length) || [],
         history: {},
         deviceLocks: {}
       };
@@ -292,31 +307,37 @@
 
     function setSyncBadge(text, isError = false) {
       const el = document.getElementById("sync-status");
+      if (!el) return;
       el.textContent = text;
       el.style.background = isError ? "#fee2e2" : "#dcfce7";
       el.style.color = isError ? "#991b1b" : "#166534";
     }
 
     async function syncFromCloud(notify = false) {
+      if (isSyncing) return;
+      isSyncing = true;
       try {
         const res = await fetch(getCloudUrl(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
 
+        const remoteHistory = normalizeMap(data && data.history);
+        const remoteLocks = normalizeMap(data && data.deviceLocks);
+
         if (!data || !isValidAssignments(data.assignments, PARTICIPANTS.length)) {
-          const existingHistory = (data && data.history) ? data.history : (drawState.history || {});
-          const existingLocks = (data && data.deviceLocks) ? data.deviceLocks : (drawState.deviceLocks || {});
           const preservedPairs = {};
-          for (const [gid, rec] of Object.entries(existingHistory)) {
+          for (const [gid, rec] of Object.entries(remoteHistory)) {
             if (rec && typeof rec.receiverId === "number") {
               preservedPairs[Number(gid)] = rec.receiverId;
             }
           }
-          const rebuilt = generateValidAssignments(PARTICIPANTS.length, preservedPairs) || drawState.assignments;
+          const rebuilt = generateValidAssignments(PARTICIPANTS.length, preservedPairs)
+            || (isValidAssignments(drawState.assignments, PARTICIPANTS.length) ? drawState.assignments : generateValidAssignments(PARTICIPANTS.length));
+
           drawState = {
             assignments: rebuilt,
-            history: existingHistory,
-            deviceLocks: existingLocks
+            history: remoteHistory,
+            deviceLocks: remoteLocks
           };
           saveLocalState();
 
@@ -326,9 +347,9 @@
             body: JSON.stringify(drawState)
           });
         } else {
-          drawState.assignments = data.assignments;
-          drawState.history = data.history || {};
-          drawState.deviceLocks = data.deviceLocks || {};
+          drawState.assignments = data.assignments.map(Number);
+          drawState.history = remoteHistory;
+          drawState.deviceLocks = remoteLocks;
           saveLocalState();
         }
 
@@ -345,6 +366,8 @@
       } catch (err) {
         setSyncBadge("⚠️ Erro ao conectar no Firebase", true);
         if (notify) showToast("Não foi possível ler o Firebase agora.");
+      } finally {
+        isSyncing = false;
       }
     }
 
@@ -489,7 +512,8 @@
     }
 
     async function startDrawForSelected() {
-      if (selectedGiverId === null) return;
+      if (selectedGiverId === null || isDrawing) return;
+      isDrawing = true;
 
       const drawBtn = document.getElementById("draw-btn");
       const spinner = document.getElementById("spinner-box");
@@ -499,12 +523,14 @@
       const lockedId = getLockedParticipantId();
       if (lockedId !== null && lockedId !== selectedGiverId) {
         drawBtn.disabled = false;
+        isDrawing = false;
         showToast(`Bloqueado no banco: este aparelho já sorteou ${PARTICIPANTS[lockedId].name}!`);
         backToNames();
         return;
       }
       if (drawState.history?.[selectedGiverId]) {
         drawBtn.disabled = false;
+        isDrawing = false;
         showToast("Esse nome acabou de ser sorteado!");
         backToNames();
         return;
@@ -536,9 +562,9 @@
 
           try { localStorage.setItem(DEVICE_LOCK_KEY, String(selectedGiverId)); } catch (e) {}
           await saveDrawAndLockToCloud(selectedGiverId, entry);
-          await syncFromCloud(false);
           renderAll();
           showReceiverCard(receiverId);
+          isDrawing = false;
         }
       }, 95);
     }
@@ -576,7 +602,7 @@
     function hasDeviceLockForUser(giverId) {
       const rec = drawState.history?.[giverId];
       if (rec?.deviceId && drawState.deviceLocks?.[rec.deviceId]) return true;
-      return Object.values(drawState.deviceLocks || {}).some((val) => val && val.giverId === giverId);
+      return Object.values(drawState.deviceLocks || {}).some((val) => val && Number(val.giverId) === Number(giverId));
     }
 
     function renderAdminPairs() {
@@ -584,7 +610,7 @@
       pairs.innerHTML = "";
 
       PARTICIPANTS.forEach((giver) => {
-        const receiver = PARTICIPANTS[drawState.assignments[giver.id]];
+        const receiver = PARTICIPANTS[drawState.assignments[giver.id]] || PARTICIPANTS[0];
         const rec = drawState.history?.[giver.id];
         const hasLock = hasDeviceLockForUser(giver.id);
         const status = rec
@@ -607,7 +633,6 @@
       });
     }
 
-    // Desbloqueia apenas a trava de aparelho vinculada ao usuário, mantendo o sorteio em history
     async function unlockUserLockOnly(giverId) {
       const giver = PARTICIPANTS[giverId];
       if (!confirm(`Desbloquear o aparelho de "${giver.name}" (mantendo o sorteio atual)?`)) return;
@@ -621,7 +646,7 @@
       }
 
       for (const [k, val] of Object.entries(drawState.deviceLocks || {})) {
-        if (val && val.giverId === giverId) {
+        if (val && Number(val.giverId) === Number(giverId)) {
           patchBody[`deviceLocks/${k}`] = null;
           delete drawState.deviceLocks[k];
         }
@@ -633,13 +658,15 @@
 
       saveLocalState();
 
-      try {
-        await fetch(getCloudUrl(), {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(patchBody)
-        });
-      } catch (e) {}
+      if (Object.keys(patchBody).length > 0) {
+        try {
+          await fetch(getCloudUrl(), {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(patchBody)
+          });
+        } catch (e) {}
+      }
 
       renderAll();
       renderAdminPairs();
@@ -689,7 +716,7 @@
         delete drawState.deviceLocks[rec.deviceId];
       }
       for (const [k, val] of Object.entries(drawState.deviceLocks || {})) {
-        if (val && val.giverId === giverId) {
+        if (val && Number(val.giverId) === Number(giverId)) {
           patchBody[`deviceLocks/${k}`] = null;
           delete drawState.deviceLocks[k];
         }
@@ -699,6 +726,18 @@
       if (getLockedParticipantId() === giverId) {
         try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {}
       }
+
+      // Garante que assignments continue válido mesmo após resetar um participante
+      const preservedPairs = {};
+      for (const [gid, r] of Object.entries(drawState.history || {})) {
+        if (r && typeof r.receiverId === "number") preservedPairs[Number(gid)] = r.receiverId;
+      }
+      const rebuilt = generateValidAssignments(PARTICIPANTS.length, preservedPairs);
+      if (rebuilt) {
+        drawState.assignments = rebuilt;
+        patchBody.assignments = rebuilt;
+      }
+
       saveLocalState();
 
       try {
@@ -745,7 +784,7 @@
         localStorage.removeItem(DEVICE_ID_KEY);
       } catch (e) {}
       drawState = {
-        assignments: generateValidAssignments(PARTICIPANTS.length),
+        assignments: generateValidAssignments(PARTICIPANTS.length) || [],
         history: {},
         deviceLocks: {}
       };
