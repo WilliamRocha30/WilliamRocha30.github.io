@@ -181,13 +181,33 @@
     let isSyncing = false;
     let isDrawing = false;
 
+    function readCookie(name) {
+      try {
+        const match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/[.$?*|{}()\[\]\\/+^]/g, "\\$&") + "=([^;]*)"));
+        return match ? decodeURIComponent(match[1]) : "";
+      } catch (e) { return ""; }
+    }
+
+    function writeCookie(name, value, days = 365) {
+      try {
+        const maxAge = days * 86400;
+        document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+      } catch (e) {}
+    }
+
+    function clearCookie(name) {
+      try { document.cookie = `${name}=; max-age=0; path=/; SameSite=Lax`; } catch (e) {}
+    }
+
     function getDeviceId() {
       let id = "";
       try { id = localStorage.getItem(DEVICE_ID_KEY) || ""; } catch (e) {}
+      if (!id) id = readCookie(DEVICE_ID_KEY);
       if (!id) {
         id = "dev_" + Math.random().toString(36).substring(2, 12) + "_" + Date.now().toString(36);
-        try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
       }
+      try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
+      writeCookie(DEVICE_ID_KEY, id);
       return id;
     }
 
@@ -204,18 +224,18 @@
       for (const p of PARTICIPANTS) {
         const rec = history[p.id];
         if (rec && rec.deviceId && rec.deviceId === deviceId) {
-          try { localStorage.setItem(DEVICE_LOCK_KEY, String(p.id)); } catch (e) {}
+          try { localStorage.setItem(DEVICE_LOCK_KEY, String(p.id)); } catch (e) {} writeCookie(DEVICE_LOCK_KEY, String(p.id));
           return p.id;
         }
       }
 
-      try {
-        const raw = localStorage.getItem(DEVICE_LOCK_KEY);
-        if (raw !== null && raw !== "") {
-          const num = Number(raw);
-          if (!Number.isNaN(num) && PARTICIPANTS[num] && history[num]) return num;
-        }
-      } catch (e) {}
+      let rawLock = "";
+      try { rawLock = localStorage.getItem(DEVICE_LOCK_KEY) || ""; } catch (e) {}
+      if (!rawLock) rawLock = readCookie(DEVICE_LOCK_KEY);
+      if (rawLock !== "") {
+        const num = Number(rawLock);
+        if (!Number.isNaN(num) && PARTICIPANTS[num] && history[num]) return num;
+      }
 
       return null;
     }
@@ -356,7 +376,7 @@
         }
 
         if (Object.keys(drawState.history).length === 0) {
-          try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {}
+          try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {} clearCookie(DEVICE_LOCK_KEY);
         }
 
         setSyncBadge("☁️ Firebase sincronizado");
@@ -366,8 +386,14 @@
         }
         if (notify) showToast("Histórico atualizado!");
       } catch (err) {
-        setSyncBadge("⚠️ Erro ao conectar no Firebase", true);
-        if (notify) showToast("Não foi possível ler o Firebase agora.");
+        const msg = String(err && err.message || "");
+        if (msg.includes("401") || msg.includes("403")) {
+          setSyncBadge("🔒 Firebase bloqueou leitura (Regras)", true);
+          if (notify) showToast("Regras do Firebase impediram a leitura.");
+        } else {
+          setSyncBadge("⚠️ Offline / Erro Firebase", true);
+          if (notify) showToast("Sem conexão com o Firebase agora.");
+        }
       } finally {
         isSyncing = false;
       }
@@ -386,6 +412,17 @@
       saveLocalState();
 
       try {
+        const checkRes = await fetch(getCloudUrl(`history/${giverId}`), { cache: "no-store" });
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          if (existing && existing.receiverName) {
+            drawState.history[giverId] = existing;
+            saveLocalState();
+            setSyncBadge("☁️ Sincronizado com o Firebase");
+            return existing;
+          }
+        }
+
         const res = await fetch(getCloudUrl(), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -399,6 +436,7 @@
       } catch (err) {
         setSyncBadge("⚠️ Salvo localmente (pendente nuvem)", true);
       }
+      return entry;
     }
 
     async function resetCloudState() {
@@ -562,7 +600,7 @@
             deviceId: deviceId
           };
 
-          try { localStorage.setItem(DEVICE_LOCK_KEY, String(selectedGiverId)); } catch (e) {}
+          try { localStorage.setItem(DEVICE_LOCK_KEY, String(selectedGiverId)); } catch (e) {} writeCookie(DEVICE_LOCK_KEY, String(selectedGiverId));
           await saveDrawAndLockToCloud(selectedGiverId, entry);
           renderAll();
           showReceiverCard(receiverId);
@@ -655,7 +693,7 @@
       }
 
       if (getLockedParticipantId() === giverId) {
-        try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {}
+        try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {} clearCookie(DEVICE_LOCK_KEY);
       }
 
       saveLocalState();
@@ -726,7 +764,7 @@
 
       delete drawState.history[giverId];
       if (getLockedParticipantId() === giverId) {
-        try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {}
+        try { localStorage.removeItem(DEVICE_LOCK_KEY); } catch (e) {} clearCookie(DEVICE_LOCK_KEY);
       }
 
       // Garante que assignments continue válido mesmo após resetar um participante
@@ -759,7 +797,7 @@
       const deviceId = getDeviceId();
       try {
         localStorage.removeItem(DEVICE_LOCK_KEY);
-        localStorage.removeItem(DEVICE_ID_KEY);
+        localStorage.removeItem(DEVICE_ID_KEY); clearCookie(DEVICE_ID_KEY);
       } catch (e) {}
       delete drawState.deviceLocks[deviceId];
       saveLocalState();
@@ -783,7 +821,7 @@
       if (!confirm("Resetar sorteio, histórico e travas de aparelhos no Firebase?")) return;
       try {
         localStorage.removeItem(DEVICE_LOCK_KEY);
-        localStorage.removeItem(DEVICE_ID_KEY);
+        localStorage.removeItem(DEVICE_ID_KEY); clearCookie(DEVICE_ID_KEY);
       } catch (e) {}
       drawState = {
         assignments: generateValidAssignments(PARTICIPANTS.length) || [],
